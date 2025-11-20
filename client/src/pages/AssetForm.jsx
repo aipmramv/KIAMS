@@ -1,0 +1,326 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Save, X, Upload } from 'lucide-react';
+import api from '../api';
+
+const AssetForm = () => {
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [masterData, setMasterData] = useState({
+        classifications: [],
+        assetGroups: [],
+        locations: [],
+        departments: [],
+        coordinators: [],
+        statuses: [],
+        conditions: []
+    });
+
+    const [formData, setFormData] = useState({
+        asset_number: '',
+        km_number: '',
+        description: '',
+        classification: '',
+        grouping: '',
+        capitalization_date: '',
+        asset_life: '',
+        purchase_value: '',
+        brand: '',
+        model_number: '',
+        serial_number: '',
+        ledger_quantity: 1,
+        custodian: '',
+        current_user: '',
+        department: '',
+        asset_coordinator: '',
+        team_tribe: '',
+        ongoing_project: '',
+        weekly_usage: '',
+        location: '',
+        floor: '',
+        laboratory: '',
+        current_status: '',
+        verification_status: '',
+        verified_on: '',
+        usable_condition: '',
+        working_condition: '',
+        condition_comments: ''
+    });
+
+    useEffect(() => {
+        fetchMasterData();
+    }, []);
+
+    const fetchMasterData = async () => {
+        try {
+            const [
+                classificationsRes,
+                assetGroupsRes,
+                locationsRes,
+                departmentsRes,
+                coordinatorsRes,
+                statusesRes,
+                conditionsRes
+            ] = await Promise.all([
+                api.get('/classifications'),
+                api.get('/asset-groups'),
+                api.get('/locations'),
+                api.get('/departments'),
+                api.get('/coordinators'),
+                api.get('/statuses'),
+                api.get('/conditions')
+            ]);
+
+            setMasterData({
+                classifications: classificationsRes.data,
+                assetGroups: assetGroupsRes.data,
+                locations: locationsRes.data,
+                departments: departmentsRes.data,
+                coordinators: coordinatorsRes.data,
+                statuses: statusesRes.data,
+                conditions: conditionsRes.data
+            });
+        } catch (error) {
+            console.error('Error fetching master data:', error);
+        }
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            await api.post('/assets', formData);
+            navigate('/assets');
+        } catch (error) {
+            console.error('Error creating asset:', error);
+            alert('Failed to create asset. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const SectionTitle = ({ title }) => (
+        <h3 className="text-lg font-semibold text-slate-800 border-b border-slate-200 pb-2 mb-4 mt-6 first:mt-0">
+            {title}
+        </h3>
+    );
+
+    const InputField = ({ label, name, type = "text", required = false, placeholder = "", className = "" }) => (
+        <div className={`flex flex-col gap-1.5 ${className}`}>
+            <label className="text-sm font-medium text-slate-700">
+                {label} {required && <span className="text-red-500">*</span>}
+            </label>
+            <input
+                type={type}
+                name={name}
+                value={formData[name]}
+                onChange={handleChange}
+                required={required}
+                placeholder={placeholder}
+                className="px-3 py-2 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all placeholder:text-slate-400"
+            />
+        </div>
+    );
+
+    const SelectField = ({ label, name, options, required = false, className = "", valueKey = '_id', labelKey = 'name' }) => (
+        <div className={`flex flex-col gap-1.5 ${className}`}>
+            <label className="text-sm font-medium text-slate-700">
+                {label} {required && <span className="text-red-500">*</span>}
+            </label>
+            <select
+                name={name}
+                value={formData[name]}
+                onChange={handleChange}
+                required={required}
+                className="px-3 py-2 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all bg-white"
+            >
+                <option value="">Select {label}</option>
+                {options.map(opt => (
+                    <option key={typeof opt === 'object' ? opt[valueKey] : opt} value={typeof opt === 'object' ? opt[valueKey] : opt}>
+                        {typeof opt === 'object' ? opt[labelKey] : opt}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+
+    const FileUpload = ({ label }) => (
+        <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-slate-700">{label}</label>
+            <div className="border-2 border-dashed border-slate-300 rounded-lg p-4 hover:bg-slate-50 transition-colors cursor-pointer text-center">
+                <Upload className="mx-auto h-8 w-8 text-slate-400 mb-2" />
+                <p className="text-xs text-slate-500">Click or drag to upload</p>
+            </div>
+        </div>
+    );
+
+    return (
+        <div className="max-w-5xl mx-auto pb-10">
+            <div className="flex justify-between items-center mb-6">
+                <div>
+                    <h2 className="text-2xl font-bold text-slate-800">Add New Asset</h2>
+                    <p className="text-slate-500 text-sm mt-1">Enter the details of the new asset below</p>
+                </div>
+                <div className="flex gap-3">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/assets')}
+                        className="px-4 py-2 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 font-medium text-sm transition-colors flex items-center gap-2"
+                    >
+                        <X size={16} /> Cancel
+                    </button>
+                    <button
+                        onClick={handleSubmit}
+                        disabled={loading}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium text-sm transition-colors flex items-center gap-2 shadow-sm disabled:opacity-70"
+                    >
+                        {loading ? 'Saving...' : <><Save size={16} /> Save Asset</>}
+                    </button>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+                <form onSubmit={handleSubmit}>
+                    {/* Core Identification */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <InputField label="Asset Number" name="asset_number" placeholder="Enter asset number" />
+                        <InputField label="KM Number" name="km_number" required placeholder="Enter KM number" />
+                        <div className="flex flex-col gap-1.5 md:col-span-3">
+                            <label className="text-sm font-medium text-slate-700">Asset Description <span className="text-red-500">*</span></label>
+                            <textarea
+                                name="description"
+                                value={formData.description}
+                                onChange={handleChange}
+                                required
+                                rows="3"
+                                placeholder="Enter detailed description of the asset"
+                                className="px-3 py-2 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all placeholder:text-slate-400 resize-none"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Classification & Grouping */}
+                    <SectionTitle title="Classification & Grouping" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <SelectField
+                            label="Asset Classification"
+                            name="classification"
+                            required
+                            options={masterData.classifications}
+                        />
+                        <SelectField
+                            label="Asset Grouping"
+                            name="grouping"
+                            options={masterData.assetGroups}
+                        />
+                    </div>
+
+                    {/* Financial & Lifecycle */}
+                    <SectionTitle title="Financial & Lifecycle" />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <InputField label="Capitalization Date" name="capitalization_date" type="date" />
+                        <InputField label="Asset Life (Years)" name="asset_life" type="number" placeholder="e.g. 5" />
+                        <InputField label="Purchase Value (INR)" name="purchase_value" type="number" required placeholder="0.00" />
+                    </div>
+
+                    {/* Details & Specification */}
+                    <SectionTitle title="Details & Specification" />
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                        <InputField label="Brand Name" name="brand" placeholder="e.g. Dell" />
+                        <InputField label="Model No." name="model_number" placeholder="e.g. XPS 15" />
+                        <InputField label="Product Serial No." name="serial_number" placeholder="Enter serial no." />
+                        <InputField label="Ledger Quantity" name="ledger_quantity" type="number" placeholder="1" />
+                    </div>
+
+                    {/* Custody & Usage */}
+                    <SectionTitle title="Custody & Usage" />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <InputField label="Person Responsible (Custodian)" name="custodian" placeholder="Enter name" />
+                        <InputField label="Current User" name="current_user" placeholder="Enter name" />
+                        <SelectField
+                            label="Department"
+                            name="department"
+                            options={masterData.departments}
+                        />
+                        <SelectField
+                            label="Asset Co-ordinator"
+                            name="asset_coordinator"
+                            options={masterData.coordinators}
+                        />
+                        <InputField label="Team / Tribe" name="team_tribe" placeholder="Team name" />
+                        <InputField label="On-going Project" name="ongoing_project" placeholder="Project name" />
+                        <InputField label="Weekly Usage (Days)" name="weekly_usage" type="number" placeholder="e.g. 5" />
+                    </div>
+
+                    {/* Location */}
+                    <SectionTitle title="Location" />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <SelectField
+                            label="Location"
+                            name="location"
+                            options={masterData.locations}
+                        />
+                        <InputField label="Floor" name="floor" placeholder="e.g. 2nd Floor" />
+                        <InputField label="Laboratory" name="laboratory" placeholder="Lab name (if any)" />
+                    </div>
+
+                    {/* Verification & Condition */}
+                    <SectionTitle title="Verification & Condition" />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <SelectField
+                            label="Current Status"
+                            name="current_status"
+                            options={masterData.statuses}
+                        />
+                        <SelectField
+                            label="Verification Status"
+                            name="verification_status"
+                            options={['Verified', 'Pending', 'Failed']}
+                        />
+                        <InputField label="Verified On" name="verified_on" type="date" />
+                        <SelectField
+                            label="Usable Condition"
+                            name="usable_condition"
+                            options={masterData.conditions}
+                        />
+                        <SelectField
+                            label="Working Condition"
+                            name="working_condition"
+                            options={['Working', 'Not Working', 'Partially Working']}
+                        />
+                        <div className="flex flex-col gap-1.5 md:col-span-3">
+                            <label className="text-sm font-medium text-slate-700">Condition Comments</label>
+                            <textarea
+                                name="condition_comments"
+                                value={formData.condition_comments}
+                                onChange={handleChange}
+                                rows="2"
+                                placeholder="Any additional comments on condition..."
+                                className="px-3 py-2 rounded-md border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all placeholder:text-slate-400 resize-none"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Attachments */}
+                    <SectionTitle title="Attachments" />
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <FileUpload label="Invoice" />
+                        <FileUpload label="Warranty Certificate" />
+                        <FileUpload label="Calibration Certificate" />
+                        <FileUpload label="Asset Photo" />
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default AssetForm;

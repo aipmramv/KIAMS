@@ -1,0 +1,43 @@
+import React from 'react';
+import { Bell, Search, User, ChevronDown } from 'lucide-react';
+
+const Header = ({ title }) => {
+    return (
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-10">
+            <h1 className="text-xl font-bold text-slate-800">{title}</h1>
+
+            <div className="flex items-center gap-6">
+                <div className="relative hidden md:block">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        className="pl-9 pr-4 py-1.5 rounded-md border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none w-64 text-sm text-slate-700 placeholder:text-slate-400 transition-all"
+                    />
+                </div>
+
+                <div className="flex items-center gap-4">
+                    <button className="relative p-2 text-slate-500 hover:bg-slate-50 rounded-full transition-colors">
+                        <Bell size={20} />
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+
+                    <div className="h-8 w-px bg-slate-200 mx-2"></div>
+
+                    <button className="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-lg transition-colors">
+                        <div className="text-right hidden sm:block">
+                            <p className="text-sm font-semibold text-slate-700 leading-none">Admin User</p>
+                            <p className="text-xs text-slate-500 mt-1 leading-none">Administrator</p>
+                        </div>
+                        <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-semibold text-sm">
+                            AU
+                        </div>
+                        <ChevronDown size={14} className="text-slate-400" />
+                    </button>
+                </div>
+            </div>
+        </header>
+    );
+};
+
+export default Header;

@@ -1,0 +1,50 @@
+const express = require('express');
+const router = express.Router();
+const AssetTransfer = require('../models/AssetTransfer');
+
+router.get('/', async (req, res) => {
+    try {
+        const transfers = await AssetTransfer.find()
+            .populate('asset_id', 'km_number description')
+            .populate('from_location to_location', 'name')
+            .populate('from_user to_user', 'name')
+            .populate('from_department to_department', 'name')
+            .populate('movement_type', 'name')
+            .populate('reason_code', 'name')
+            .populate('initiated_by approved_by', 'name')
+            .sort({ createdAt: -1 });
+        res.json(transfers);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+router.post('/', async (req, res) => {
+    const transfer = new AssetTransfer(req.body);
+    try {
+        const newTransfer = await transfer.save();
+        res.status(201).json(newTransfer);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+router.put('/:id', async (req, res) => {
+    try {
+        const updatedTransfer = await AssetTransfer.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        res.json(updatedTransfer);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+router.delete('/:id', async (req, res) => {
+    try {
+        await AssetTransfer.findByIdAndDelete(req.params.id);
+        res.json({ message: 'Asset Transfer deleted' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+module.exports = router;

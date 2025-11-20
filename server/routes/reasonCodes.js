@@ -1,0 +1,46 @@
+const express = require('express');
+const router = express.Router();
+const ReasonCode = require('../models/ReasonCode');
+
+// Get all reason codes
+router.get('/', async (req, res) => {
+    try {
+        const reasonCodes = await ReasonCode.find().sort({ name: 1 });
+        res.json(reasonCodes);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+// Create reason code
+router.post('/', async (req, res) => {
+    const reasonCode = new ReasonCode(req.body);
+    try {
+        const newReasonCode = await reasonCode.save();
+        res.status(201).json(newReasonCode);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+// Update reason code
+router.put('/:id', async (req, res) => {
+    try {
+        const updatedReasonCode = await ReasonCode.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        res.json(updatedReasonCode);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+});
+
+// Delete reason code
+router.delete('/:id', async (req, res) => {
+    try {
+        await ReasonCode.findByIdAndDelete(req.params.id);
+        res.json({ message: 'Reason Code deleted' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+module.exports = router;
