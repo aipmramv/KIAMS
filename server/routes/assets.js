@@ -51,6 +51,70 @@ router.get('/:id', auth, async (req, res) => {
     }
 });
 
+// POST bulk assets
+router.post('/bulk', auth, async (req, res) => {
+    const assets = req.body;
+
+    if (!Array.isArray(assets)) {
+        return res.status(400).json({ message: 'Input must be an array of assets' });
+    }
+
+    const results = {
+        success: 0,
+        failed: 0,
+        errors: []
+    };
+
+    const processedAssets = [];
+
+    for (let i = 0; i < assets.length; i++) {
+        const assetData = assets[i];
+
+        // Basic validation for required fields
+        if (!assetData.km_number || !assetData.description || !assetData.purchase_value) {
+            results.failed++;
+            results.errors.push({
+                index: i,
+                data: assetData,
+                error: 'Missing required fields (KM Number, Description, or Purchase Value)'
+            });
+            continue;
+        }
+
+        try {
+            // Check for duplicate KM Number
+            const existingAsset = await Asset.findOne({ km_number: assetData.km_number });
+            if (existingAsset) {
+                results.failed++;
+                results.errors.push({
+                    index: i,
+                    data: assetData,
+                    error: `Asset with KM Number ${assetData.km_number} already exists`
+                });
+                continue;
+            }
+
+            const asset = new Asset(assetData);
+            await asset.save();
+            results.success++;
+            processedAssets.push(asset);
+        } catch (err) {
+            results.failed++;
+            results.errors.push({
+                index: i,
+                data: assetData,
+                error: err.message
+            });
+        }
+    }
+
+    res.status(201).json({
+        message: `Processed ${assets.length} assets`,
+        results,
+        assets: processedAssets
+    });
+});
+
 // POST new asset
 router.post('/', auth, async (req, res) => {
     const asset = new Asset(req.body);

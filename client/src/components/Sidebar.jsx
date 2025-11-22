@@ -3,9 +3,20 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Box, FileText, BarChart3, Settings, LogOut, ChevronDown, ChevronRight, Menu } from 'lucide-react';
 
 const Sidebar = () => {
+    const location = useLocation();
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     const isAdmin = user.role === 'Admin';
     const navigate = useNavigate();
+
+    const [expanded, setExpanded] = useState({
+        transactions: false,
+        reports: false,
+        admin: false
+    });
+
+    const toggle = (key) => {
+        setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
+    };
 
     const handleLogout = () => {
         localStorage.removeItem('token');

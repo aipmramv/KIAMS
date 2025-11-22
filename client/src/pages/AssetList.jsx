@@ -5,12 +5,14 @@ import {
     Eye, History, Image as ImageIcon, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import api from '../api';
+import BulkUploadModal from '../components/BulkUploadModal';
 
 const AssetList = () => {
     const [assets, setAssets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedAssets, setSelectedAssets] = useState([]);
+    const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
     // Filter States
     const [filters, setFilters] = useState({
@@ -112,6 +114,8 @@ const AssetList = () => {
         }
     };
 
+    const filteredAssets = assets;
+
     return (
         <div className="space-y-6 font-sans">
             {/* Header */}
@@ -202,7 +206,10 @@ const AssetList = () => {
                         <Trash2 size={16} />
                         <span>Bulk Delete</span>
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-md text-sm font-medium transition-colors">
+                    <button
+                        onClick={() => setIsUploadModalOpen(true)}
+                        className="flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-md text-sm font-medium transition-colors"
+                    >
                         <Upload size={16} />
                         <span>Upload Excel</span>
                     </button>
@@ -316,6 +323,14 @@ const AssetList = () => {
                     </div>
                 </div>
             </div>
+
+            <BulkUploadModal
+                isOpen={isUploadModalOpen}
+                onClose={() => setIsUploadModalOpen(false)}
+                onSuccess={() => {
+                    fetchAssets();
+                }}
+            />
         </div>
     );
 };
