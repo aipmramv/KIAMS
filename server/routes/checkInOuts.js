@@ -16,10 +16,30 @@ router.get('/', auth, async (req, res) => {
     }
 });
 
+const Asset = require('../models/Asset');
+const Status = require('../models/Status');
+const User = require('../models/User');
+
 router.post('/', auth, async (req, res) => {
     const transaction = new CheckInOut(req.body);
     try {
         const newTransaction = await transaction.save();
+
+        // If this is a check-out, update the asset's status
+        if (transaction.transaction_type === 'Check-Out') {
+            const inUseStatus = await Status.findOne({ name: 'In Use' });
+            if (inUseStatus) {
+                const user = await User.findById(transaction.user_id);
+                const userName = user ? user.name : 'Unknown';
+
+                await Asset.findByIdAndUpdate(transaction.asset_id, {
+                    current_status: inUseStatus._id,
+                    current_user: userName,
+                    custodian: userName
+                });
+            }
+        }
+
         res.status(201).json(newTransaction);
     } catch (err) {
         res.status(400).json({ message: err.message });

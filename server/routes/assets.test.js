@@ -26,17 +26,38 @@ describe('Asset Routes', () => {
     describe('GET /assets', () => {
         it('should get all assets', async () => {
             const mockAssets = [{ _id: '1', description: 'Asset 1' }, { _id: '2', description: 'Asset 2' }];
-            const mockPopulate = jest.fn().mockResolvedValue(mockAssets);
+            const mockSort = jest.fn().mockResolvedValue(mockAssets);
             Asset.find.mockReturnValue({
                 populate: jest.fn().mockReturnThis(),
-                sort: mockPopulate
+                sort: mockSort
             });
-
 
             const res = await request(app).get('/assets');
 
             expect(res.statusCode).toEqual(200);
             expect(res.body).toEqual(mockAssets);
+        });
+
+        it('should filter assets by search term', async () => {
+            const mockAssets = [{ _id: '1', description: 'Search Term Asset' }];
+            const mockSort = jest.fn().mockResolvedValue(mockAssets);
+            Asset.find.mockReturnValue({
+                populate: jest.fn().mockReturnThis(),
+                sort: mockSort
+            });
+
+            const res = await request(app).get('/assets?search=Search%20Term');
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body).toEqual(mockAssets);
+            expect(Asset.find).toHaveBeenCalledWith({
+                '$or': [
+                    { 'description': /Search Term/i },
+                    { 'km_number': /Search Term/i },
+                    { 'asset_number': /Search Term/i },
+                    { 'serial_number': /Search Term/i }
+                ]
+            });
         });
     });
 
