@@ -6,7 +6,26 @@ const { auth } = require('../middleware/authMiddleware');
 // GET all assets
 router.get('/', auth, async (req, res) => {
     try {
-        const assets = await Asset.find()
+        const { search, department, location, classification, status } = req.query;
+
+        let filter = {};
+
+        if (search) {
+            const searchRegex = new RegExp(search, 'i'); // Case-insensitive search
+            filter.$or = [
+                { description: searchRegex },
+                { km_number: searchRegex },
+                { asset_number: searchRegex },
+                { serial_number: searchRegex }
+            ];
+        }
+
+        if (department) filter.department = department;
+        if (location) filter.location = location;
+        if (classification) filter.classification = classification;
+        if (status) filter.current_status = status;
+
+        const assets = await Asset.find(filter)
             .populate('classification')
             .populate('grouping')
             .populate('location')

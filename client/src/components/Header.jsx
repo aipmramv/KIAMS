@@ -1,19 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Search, User, ChevronDown, LogOut } from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
 
 const Header = ({ title }) => {
     const navigate = useNavigate();
-    const [user, setUser] = useState(null);
+    const { user, logout } = useContext(AuthContext);
     const [showDropdown, setShowDropdown] = useState(false);
     const dropdownRef = useRef(null);
 
     useEffect(() => {
-        const userData = localStorage.getItem('user');
-        if (userData) {
-            setUser(JSON.parse(userData));
-        }
-
         const handleClickOutside = (event) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setShowDropdown(false);
@@ -25,8 +21,7 @@ const Header = ({ title }) => {
     }, []);
 
     const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        logout();
         navigate('/login');
     };
 

@@ -28,17 +28,35 @@ const AssetList = () => {
     });
 
     useEffect(() => {
-        fetchAssets();
+        // Debounce the fetchAssets call to avoid too many requests
+        const handler = setTimeout(() => {
+            fetchAssets();
+        }, 300); // 300ms delay
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [searchTerm, filters]);
+
+    useEffect(() => {
         fetchMasterData();
     }, []);
 
     const fetchAssets = async () => {
+        setLoading(true);
         try {
-            const response = await api.get('/assets');
+            const params = new URLSearchParams();
+            if (searchTerm) params.append('search', searchTerm);
+            if (filters.department) params.append('department', filters.department);
+            if (filters.location) params.append('location', filters.location);
+            if (filters.classification) params.append('classification', filters.classification);
+            if (filters.status) params.append('status', filters.status);
+
+            const response = await api.get(`/assets?${params.toString()}`);
             setAssets(response.data);
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching assets:', error);
+        } finally {
             setLoading(false);
         }
     };
@@ -69,7 +87,7 @@ const AssetList = () => {
 
     const handleSelectAll = (e) => {
         if (e.target.checked) {
-            setSelectedAssets(filteredAssets.map(a => a._id));
+            setSelectedAssets(assets.map(a => a._id));
         } else {
             setSelectedAssets([]);
         }
@@ -82,21 +100,6 @@ const AssetList = () => {
             setSelectedAssets([...selectedAssets, id]);
         }
     };
-
-    const filteredAssets = assets.filter(asset => {
-        const matchesSearch =
-            asset.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            asset.km_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            asset.asset_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            asset.serial_number?.toLowerCase().includes(searchTerm.toLowerCase());
-
-        const matchesDept = !filters.department || asset.department?._id === filters.department;
-        const matchesLoc = !filters.location || asset.location?._id === filters.location;
-        const matchesClass = !filters.classification || asset.classification?._id === filters.classification;
-        const matchesStatus = !filters.status || asset.current_status?._id === filters.status;
-
-        return matchesSearch && matchesDept && matchesLoc && matchesClass && matchesStatus;
-    });
 
     const getStatusColor = (statusName) => {
         switch (statusName) {
@@ -217,7 +220,7 @@ const AssetList = () => {
                                         type="checkbox"
                                         className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                                         onChange={handleSelectAll}
-                                        checked={selectedAssets.length === filteredAssets.length && filteredAssets.length > 0}
+                                        checked={selectedAssets.length === assets.length && assets.length > 0}
                                     />
                                 </th>
                                 <th className="px-4 py-4">Asset No.</th>
@@ -302,7 +305,7 @@ const AssetList = () => {
 
                 {/* Pagination */}
                 <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
-                    <p className="text-sm text-slate-500">Showing <span className="font-medium text-slate-900">1</span> to <span className="font-medium text-slate-900">{filteredAssets.length}</span> of <span className="font-medium text-slate-900">{filteredAssets.length}</span> results</p>
+                    <p className="text-sm text-slate-500">Showing <span className="font-medium text-slate-900">1</span> to <span className="font-medium text-slate-900">{assets.length}</span> of <span className="font-medium text-slate-900">{assets.length}</span> results</p>
                     <div className="flex gap-2">
                         <button className="p-1.5 rounded border border-slate-300 bg-white text-slate-400 disabled:opacity-50" disabled>
                             <ChevronLeft size={16} />

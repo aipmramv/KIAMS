@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, ArrowRight } from 'lucide-react';
 import api from '../api';
+import { AuthContext } from '../context/AuthContext';
 
 const Login = () => {
     const navigate = useNavigate();
+    const { login } = useContext(AuthContext);
     const [formData, setFormData] = useState({
         email: '',
         password: ''
@@ -28,13 +30,10 @@ const Login = () => {
             const response = await api.post('/auth/login', formData);
             const { token, user } = response.data;
 
-            // Save to local storage
-            localStorage.setItem('token', token);
-            localStorage.setItem('user', JSON.stringify(user));
+            login(user, token);
 
             // Redirect to dashboard
             navigate('/');
-            window.location.reload(); // Reload to update auth state in app
         } catch (err) {
             console.error('Login error:', err);
             setError(err.response?.data?.message || 'Failed to login. Please check your credentials.');
