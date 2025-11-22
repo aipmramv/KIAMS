@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const Verification = require('../models/Verification');
+const { auth } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const verifications = await Verification.find()
             .populate('audit_plan_id', 'name code')
@@ -17,7 +18,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
     const verification = new Verification(req.body);
     try {
         const newVerification = await verification.save();
@@ -27,7 +28,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
     try {
         const updatedVerification = await Verification.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedVerification);
@@ -36,7 +37,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
         await Verification.findByIdAndDelete(req.params.id);
         res.json({ message: 'Verification deleted' });

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, ChevronLeft, LogIn, LogOut } from 'lucide-react';
+import { Plus, Search, ChevronLeft, LogOut, RotateCcw } from 'lucide-react';
 import api from '../../api';
 
 const CheckInOut = () => {
@@ -51,10 +51,10 @@ const CheckInOut = () => {
                     </div>
                 </div>
                 <Link
-                    to="/transactions/check-out/new"
+                    to="/transactions/check-in-out/new"
                     className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2 transition-colors shadow-sm text-sm font-medium"
                 >
-                    <Plus size={18} />
+                    <LogOut size={18} />
                     <span>Check-Out Asset</span>
                 </Link>
             </div>
@@ -83,13 +83,14 @@ const CheckInOut = () => {
                                 <th className="px-6 py-3 font-medium">Check-Out Date</th>
                                 <th className="px-6 py-3 font-medium">Expected Return</th>
                                 <th className="px-6 py-3 font-medium">Status</th>
+                                <th className="px-6 py-3 font-medium text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
-                                <tr><td colSpan="6" className="px-6 py-12 text-center">Loading...</td></tr>
+                                <tr><td colSpan="7" className="px-6 py-12 text-center">Loading...</td></tr>
                             ) : filteredItems.length === 0 ? (
-                                <tr><td colSpan="6" className="px-6 py-12 text-center">No transactions found</td></tr>
+                                <tr><td colSpan="7" className="px-6 py-12 text-center">No transactions found</td></tr>
                             ) : (
                                 filteredItems.map((item) => (
                                     <tr key={item._id} className="hover:bg-slate-50 transition-colors">
@@ -111,6 +112,16 @@ const CheckInOut = () => {
                                             <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
                                                 {item.status}
                                             </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            {item.status === 'Checked Out' && (
+                                                <Link
+                                                    to={`/transactions/check-in-out/return/${item._id}`}
+                                                    className="inline-flex items-center gap-1 px-2 py-1.5 hover:bg-blue-50 rounded-md text-blue-600 transition-colors text-xs font-medium"
+                                                >
+                                                    <RotateCcw size={14} /> Return
+                                                </Link>
+                                            )}
                                         </td>
                                     </tr>
                                 ))

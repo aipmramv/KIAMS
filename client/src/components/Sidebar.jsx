@@ -1,54 +1,139 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Box, FileText, BarChart3, Settings, LogOut } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, Box, FileText, BarChart3, Settings, LogOut, ChevronDown, ChevronRight, Menu } from 'lucide-react';
 
 const Sidebar = () => {
-    const location = useLocation();
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const isAdmin = user.role === 'Admin';
+    const navigate = useNavigate();
 
-    const menuItems = [
-        { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
-        { icon: Box, label: 'Asset Management', path: '/assets' },
-        { icon: FileText, label: 'Asset Transactions', path: '/transactions' },
-        { icon: BarChart3, label: 'Reports', path: '/reports' },
-        { icon: Settings, label: 'Administration', path: '/admin' },
-    ];
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        navigate('/login');
+    };
+
+    const MenuItem = ({ icon: Icon, label, path, hasSubmenu, expandedKey, isActive }) => {
+        if (hasSubmenu) {
+            return (
+                <button
+                    onClick={() => toggle(expandedKey)}
+                    className={`w-full flex items-center justify-between px-4 py-3 transition-colors ${isActive ? 'bg-yellow-300 text-black' : 'text-white hover:bg-blue-800'}`}
+                >
+                    <div className="flex items-center gap-3">
+                        {Icon && <Icon size={20} />}
+                        <span className="font-medium">{label}</span>
+                    </div>
+                    {expanded[expandedKey] ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                </button>
+            );
+        }
+
+        return (
+            <Link
+                to={path}
+                className={`flex items-center gap-3 px-4 py-3 transition-colors ${isActive ? 'bg-yellow-300 text-black font-semibold' : 'text-white hover:bg-blue-800'}`}
+            >
+                {Icon && <Icon size={20} />}
+                <span className="font-medium">{label}</span>
+            </Link>
+        );
+    };
+
+    const SubMenuItem = ({ label, path }) => {
+        const isActive = location.pathname === path;
+        return (
+            <Link
+                to={path}
+                className={`block pl-12 pr-4 py-2 text-sm transition-colors ${isActive ? 'text-yellow-300 font-medium' : 'text-blue-100 hover:text-white'}`}
+            >
+                {label}
+            </Link>
+        );
+    };
 
     return (
-        <div className="h-screen w-64 bg-white border-r border-slate-200 flex flex-col fixed left-0 top-0 z-20">
-            <div className="h-16 flex items-center px-6 border-b border-slate-200">
-                <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center text-white font-bold text-lg mr-3">
-                    A
+        <div className="h-screen w-64 bg-blue-700 flex flex-col fixed left-0 top-0 z-20 shadow-xl">
+            {/* Logo Area */}
+            <div className="h-16 flex items-center px-6 border-b border-blue-600">
+                <div className="flex items-center gap-2 text-white">
+                    <Menu size={24} />
+                    <span className="font-bold text-xl tracking-wide">KTI Assets</span>
                 </div>
-                <span className="font-bold text-xl text-slate-800 tracking-tight">K-IAMS</span>
             </div>
 
-            <nav className="flex-1 py-6 px-3 space-y-1">
-                {menuItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
+            {/* Navigation */}
+            <nav className="flex-1 py-4 overflow-y-auto">
+                <MenuItem
+                    label="Dashboard"
+                    path="/"
+                    isActive={location.pathname === '/'}
+                />
 
-                    return (
-                        <Link
-                            key={item.path}
-                            to={item.path}
-                            className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-all duration-200 group ${isActive
-                                ? 'bg-blue-50 text-blue-700 font-medium'
-                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                                }`}
-                        >
-                            <Icon
-                                size={20}
-                                className={isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}
-                            />
-                            <span>{item.label}</span>
-                        </Link>
-                    );
-                })}
+                <MenuItem
+                    label="Asset Management"
+                    path="/assets"
+                    isActive={location.pathname.startsWith('/assets')}
+                />
+
+                <div>
+                    <MenuItem
+                        label="Asset Transactions"
+                        hasSubmenu
+                        expandedKey="transactions"
+                        isActive={location.pathname.startsWith('/transactions')}
+                    />
+                    {expanded.transactions && (
+                        <div className="bg-blue-800 py-2">
+                            <SubMenuItem label="Asset Request" path="/transactions/asset-request" />
+                            <SubMenuItem label="Asset Transfer" path="/transactions/transfer" />
+                            <SubMenuItem label="Check-in / Check-out" path="/transactions/check-in-out" />
+                            <SubMenuItem label="Verification" path="/transactions/verification" />
+                            <SubMenuItem label="Scrap Disposal" path="/transactions/disposal" />
+                        </div>
+                    )}
+                </div>
+
+                <div>
+                    <MenuItem
+                        label="Reports"
+                        hasSubmenu
+                        expandedKey="reports"
+                        isActive={location.pathname.startsWith('/reports')}
+                    />
+                    {expanded.reports && (
+                        <div className="bg-blue-800 py-2">
+                            <SubMenuItem label="Asset Reports" path="/reports/assets" />
+                            <SubMenuItem label="Audit Reports" path="/reports/audit" />
+                        </div>
+                    )}
+                </div>
+
+                {isAdmin && (
+                    <div>
+                        <MenuItem
+                            label="Administration"
+                            hasSubmenu
+                            expandedKey="admin"
+                            isActive={location.pathname.startsWith('/admin')}
+                        />
+                        {expanded.admin && (
+                            <div className="bg-blue-800 py-2">
+                                <SubMenuItem label="User Management" path="/admin/users" />
+                                <SubMenuItem label="Masters" path="/admin/masters" />
+                            </div>
+                        )}
+                    </div>
+                )}
             </nav>
 
-            <div className="p-4 border-t border-slate-200">
-                <button className="flex items-center gap-3 px-3 py-2.5 w-full text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-md transition-colors">
-                    <LogOut size={20} className="text-slate-400" />
+            {/* Footer / Logout */}
+            <div className="p-4 border-t border-blue-600">
+                <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-3 px-4 py-2 w-full text-white hover:bg-blue-800 rounded-md transition-colors"
+                >
+                    <LogOut size={20} />
                     <span className="font-medium">Logout</span>
                 </button>
             </div>

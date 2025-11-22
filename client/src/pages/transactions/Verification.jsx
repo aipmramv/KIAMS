@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, ChevronLeft, ClipboardCheck } from 'lucide-react';
+import { Plus, Search, ChevronLeft } from 'lucide-react';
 import api from '../../api';
 
 const Verification = () => {

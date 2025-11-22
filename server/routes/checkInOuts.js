@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const CheckInOut = require('../models/CheckInOut');
+const { auth } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const transactions = await CheckInOut.find()
             .populate('asset_id', 'km_number description')
@@ -15,7 +16,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
     const transaction = new CheckInOut(req.body);
     try {
         const newTransaction = await transaction.save();
@@ -25,7 +26,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
     try {
         const updatedTransaction = await CheckInOut.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedTransaction);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
         await CheckInOut.findByIdAndDelete(req.params.id);
         res.json({ message: 'Check-In/Out transaction deleted' });

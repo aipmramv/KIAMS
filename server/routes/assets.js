@@ -1,11 +1,20 @@
 const express = require('express');
 const router = express.Router();
 const Asset = require('../models/Asset');
+const { auth } = require('../middleware/authMiddleware');
 
 // GET all assets
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
-        const assets = await Asset.find().sort({ createdAt: -1 });
+        const assets = await Asset.find()
+            .populate('classification')
+            .populate('grouping')
+            .populate('location')
+            .populate('department')
+            .populate('asset_coordinator')
+            .populate('current_status')
+            .populate('usable_condition')
+            .sort({ createdAt: -1 });
         res.json(assets);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -13,7 +22,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET single asset
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth, async (req, res) => {
     try {
         const asset = await Asset.findById(req.params.id);
         if (!asset) return res.status(404).json({ message: 'Asset not found' });
@@ -24,7 +33,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST new asset
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
     const asset = new Asset(req.body);
     try {
         const newAsset = await asset.save();
@@ -35,7 +44,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT update asset
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
     try {
         const updatedAsset = await Asset.findByIdAndUpdate(req.params.id, req.body, { new: true });
         if (!updatedAsset) return res.status(404).json({ message: 'Asset not found' });
@@ -46,7 +55,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE asset
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
         const deletedAsset = await Asset.findByIdAndDelete(req.params.id);
         if (!deletedAsset) return res.status(404).json({ message: 'Asset not found' });

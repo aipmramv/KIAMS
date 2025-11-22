@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const Status = require('../models/Status');
+const { auth, admin } = require('../middleware/authMiddleware');
 
 // Get all statuses
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const statuses = await Status.find().sort({ name: 1 });
         res.json(statuses);
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
 });
 
 // Create status
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const status = new Status(req.body);
     try {
         const newStatus = await status.save();
@@ -24,7 +25,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update status
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedStatus = await Status.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedStatus);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete status
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await Status.findByIdAndDelete(req.params.id);
         res.json({ message: 'Status deleted' });

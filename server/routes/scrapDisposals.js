@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const ScrapDisposal = require('../models/ScrapDisposal');
+const { auth } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const disposals = await ScrapDisposal.find()
             .populate('asset_id', 'km_number description purchase_value')
@@ -15,7 +16,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
     const disposal = new ScrapDisposal(req.body);
     try {
         const newDisposal = await disposal.save();
@@ -25,7 +26,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
     try {
         const updatedDisposal = await ScrapDisposal.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedDisposal);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
         await ScrapDisposal.findByIdAndDelete(req.params.id);
         res.json({ message: 'Scrap Disposal deleted' });

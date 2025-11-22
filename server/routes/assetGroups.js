@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const AssetGroup = require('../models/AssetGroup');
+const { auth, admin } = require('../middleware/authMiddleware');
 
 // Get all asset groups
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const assetGroups = await AssetGroup.find().populate('classification_id', 'name').sort({ name: 1 });
         res.json(assetGroups);
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
 });
 
 // Create asset group
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const assetGroup = new AssetGroup(req.body);
     try {
         const newAssetGroup = await assetGroup.save();
@@ -24,7 +25,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update asset group
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedAssetGroup = await AssetGroup.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedAssetGroup);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete asset group
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await AssetGroup.findByIdAndDelete(req.params.id);
         res.json({ message: 'Asset Group deleted' });

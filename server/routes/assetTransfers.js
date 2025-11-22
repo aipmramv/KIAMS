@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const AssetTransfer = require('../models/AssetTransfer');
+const { auth } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const transfers = await AssetTransfer.find()
             .populate('asset_id', 'km_number description')
@@ -19,7 +20,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, async (req, res) => {
     const transfer = new AssetTransfer(req.body);
     try {
         const newTransfer = await transfer.save();
@@ -29,7 +30,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, async (req, res) => {
     try {
         const updatedTransfer = await AssetTransfer.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedTransfer);
@@ -38,7 +39,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
     try {
         await AssetTransfer.findByIdAndDelete(req.params.id);
         res.json({ message: 'Asset Transfer deleted' });

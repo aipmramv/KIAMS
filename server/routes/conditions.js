@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const Condition = require('../models/Condition');
+const { auth, admin } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const conditions = await Condition.find().sort({ name: 1 });
         res.json(conditions);
@@ -11,7 +12,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const condition = new Condition(req.body);
     try {
         const newCondition = await condition.save();
@@ -21,7 +22,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedCondition = await Condition.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedCondition);
@@ -30,7 +31,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await Condition.findByIdAndDelete(req.params.id);
         res.json({ message: 'Condition deleted' });

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, ChevronLeft, TruckIcon } from 'lucide-react';
+import { Plus, Search, ChevronLeft, ArrowRight } from 'lucide-react';
 import api from '../../api';
 
 const AssetTransfer = () => {
@@ -32,7 +32,6 @@ const AssetTransfer = () => {
     const getStatusColor = (status) => {
         const colors = {
             'Pending': 'bg-yellow-50 text-yellow-700 border-yellow-200',
-            'In Transit': 'bg-blue-50 text-blue-700 border-blue-200',
             'Completed': 'bg-green-50 text-green-700 border-green-200',
             'Cancelled': 'bg-red-50 text-red-700 border-red-200'
         };
@@ -47,8 +46,8 @@ const AssetTransfer = () => {
                         <ChevronLeft size={20} />
                     </Link>
                     <div>
-                        <h2 className="text-2xl font-bold text-slate-800">Asset Transfer (Movement)</h2>
-                        <p className="text-slate-500 text-sm mt-1">Track asset movements and transfers</p>
+                        <h2 className="text-2xl font-bold text-slate-800">Asset Transfer</h2>
+                        <p className="text-slate-500 text-sm mt-1">Track asset movements between locations and users</p>
                     </div>
                 </div>
                 <Link
@@ -80,16 +79,17 @@ const AssetTransfer = () => {
                             <tr>
                                 <th className="px-6 py-3 font-medium">Transfer #</th>
                                 <th className="px-6 py-3 font-medium">Asset</th>
-                                <th className="px-6 py-3 font-medium">From → To</th>
+                                <th className="px-6 py-3 font-medium">From</th>
+                                <th className="px-6 py-3 font-medium">To</th>
                                 <th className="px-6 py-3 font-medium">Date</th>
                                 <th className="px-6 py-3 font-medium">Status</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
-                                <tr><td colSpan="5" className="px-6 py-12 text-center">Loading...</td></tr>
+                                <tr><td colSpan="6" className="px-6 py-12 text-center">Loading...</td></tr>
                             ) : filteredItems.length === 0 ? (
-                                <tr><td colSpan="5" className="px-6 py-12 text-center">No transfers found</td></tr>
+                                <tr><td colSpan="6" className="px-6 py-12 text-center">No transfers found</td></tr>
                             ) : (
                                 filteredItems.map((item) => (
                                     <tr key={item._id} className="hover:bg-slate-50 transition-colors">
@@ -101,11 +101,12 @@ const AssetTransfer = () => {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2">
-                                                <span>{item.from_location?.name || item.from_user?.name || '-'}</span>
-                                                <span className="text-slate-400">→</span>
-                                                <span>{item.to_location?.name || item.to_user?.name || '-'}</span>
-                                            </div>
+                                            <div className="text-xs text-slate-500">Loc: {item.from_location?.name || '-'}</div>
+                                            <div className="text-xs text-slate-500">User: {item.from_user?.name || '-'}</div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="text-xs text-slate-500">Loc: {item.to_location?.name || '-'}</div>
+                                            <div className="text-xs text-slate-500">User: {item.to_user?.name || '-'}</div>
                                         </td>
                                         <td className="px-6 py-4 text-slate-500">
                                             {new Date(item.transfer_date).toLocaleDateString()}

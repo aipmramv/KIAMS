@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const ReasonCode = require('../models/ReasonCode');
+const { auth, admin } = require('../middleware/authMiddleware');
 
 // Get all reason codes
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const reasonCodes = await ReasonCode.find().sort({ name: 1 });
         res.json(reasonCodes);
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
 });
 
 // Create reason code
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const reasonCode = new ReasonCode(req.body);
     try {
         const newReasonCode = await reasonCode.save();
@@ -24,7 +25,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update reason code
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedReasonCode = await ReasonCode.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedReasonCode);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete reason code
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await ReasonCode.findByIdAndDelete(req.params.id);
         res.json({ message: 'Reason Code deleted' });

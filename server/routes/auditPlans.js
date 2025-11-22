@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const AuditPlan = require('../models/AuditPlan');
+const { auth, admin } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const auditPlans = await AuditPlan.find().sort({ name: 1 });
         res.json(auditPlans);
@@ -11,7 +12,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const auditPlan = new AuditPlan(req.body);
     try {
         const newAuditPlan = await auditPlan.save();
@@ -21,7 +22,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedAuditPlan = await AuditPlan.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedAuditPlan);
@@ -30,7 +31,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await AuditPlan.findByIdAndDelete(req.params.id);
         res.json({ message: 'Audit Plan deleted' });

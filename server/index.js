@@ -2,6 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const bcrypt = require('bcryptjs');
+const User = require('./models/User');
 
 dotenv.config();
 
@@ -15,14 +17,54 @@ app.use(express.json());
 // Database Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/ams';
 
-mongoose.connect(MONGODB_URI)
-    .then(() => console.log('Connected to MongoDB'))
+// MongoDB Connection Options for Stable API
+const clientOptions = {
+    serverApi: {
+        version: '1',
+        strict: true,
+        deprecationErrors: true,
+    }
+};
+
+mongoose.connect(MONGODB_URI, clientOptions)
+    .then(async () => {
+        console.log('Connected to MongoDB');
+        // Send a ping to confirm a successful connection
+        await mongoose.connection.db.admin().command({ ping: 1 });
+        console.log("Pinged your deployment. You successfully connected to MongoDB!");
+
+        // Seed default admin user if no users exist
+        try {
+            const userCount = await User.countDocuments();
+            if (userCount === 0) {
+                const salt = await bcrypt.genSalt(10);
+                const hashedPassword = await bcrypt.hash('admin123', salt);
+
+                const adminUser = new User({
+                    name: 'Admin User',
+                    email: 'admin@kiams.com',
+                    password: hashedPassword,
+                    role: 'Admin',
+                    department: 'IT',
+                    status: 'Active'
+                });
+
+                await adminUser.save();
+                console.log('Default admin user created: admin@kiams.com / admin123');
+            }
+        } catch (err) {
+            console.error('Error seeding admin user:', err);
+        }
+    })
     .catch((err) => console.error('MongoDB connection error:', err));
 
 // Routes
 app.get('/', (req, res) => {
     res.send('K-IAMS API is running');
 });
+
+// Auth routes
+app.use('/api/auth', require('./routes/auth'));
 
 // Core routes
 app.use('/api/assets', require('./routes/assets'));

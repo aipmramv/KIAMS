@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const Department = require('../models/Department');
+const { auth, admin } = require('../middleware/authMiddleware');
 
 // Get all departments
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const departments = await Department.find().sort({ name: 1 });
         res.json(departments);
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
 });
 
 // Create department
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const department = new Department(req.body);
     try {
         const newDepartment = await department.save();
@@ -24,7 +25,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update department
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedDepartment = await Department.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedDepartment);
@@ -34,7 +35,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete department
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await Department.findByIdAndDelete(req.params.id);
         res.json({ message: 'Department deleted' });

@@ -7,8 +7,8 @@ const assetSchema = new mongoose.Schema({
   description: { type: String, required: true },
 
   // Classification & Grouping
-  classification: { type: String, required: true },
-  grouping: { type: String },
+  classification: { type: mongoose.Schema.Types.ObjectId, ref: 'Classification', required: true },
+  grouping: { type: mongoose.Schema.Types.ObjectId, ref: 'AssetGroup' },
 
   // Financial & Lifecycle
   capitalization_date: { type: Date },
@@ -24,26 +24,22 @@ const assetSchema = new mongoose.Schema({
   // Custody & Usage
   custodian: { type: String },
   current_user: { type: String },
-  department: { type: String },
-  asset_coordinator: { type: String },
+  department: { type: mongoose.Schema.Types.ObjectId, ref: 'Department' },
+  asset_coordinator: { type: mongoose.Schema.Types.ObjectId, ref: 'Coordinator' },
   team_tribe: { type: String },
   ongoing_project: { type: String },
   weekly_usage: { type: Number },
 
   // Location
-  location: { type: String },
+  location: { type: mongoose.Schema.Types.ObjectId, ref: 'Location' },
   floor: { type: String },
   laboratory: { type: String },
 
   // Verification & Condition
-  current_status: {
-    type: String,
-    enum: ['In Use', 'In Storage', 'Under Repair', 'Disposed', 'Lost', 'Sold'],
-    default: 'In Storage'
-  },
+  current_status: { type: mongoose.Schema.Types.ObjectId, ref: 'Status' },
   verification_status: { type: String },
   verified_on: { type: Date },
-  usable_condition: { type: String },
+  usable_condition: { type: mongoose.Schema.Types.ObjectId, ref: 'Condition' },
   working_condition: { type: String },
   condition_comments: { type: String },
 

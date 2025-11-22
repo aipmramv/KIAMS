@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const NotificationRule = require('../models/NotificationRule');
+const { auth, admin } = require('../middleware/authMiddleware');
 
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
     try {
         const notificationRules = await NotificationRule.find().sort({ name: 1 });
         res.json(notificationRules);
@@ -11,7 +12,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', auth, admin, async (req, res) => {
     const notificationRule = new NotificationRule(req.body);
     try {
         const newNotificationRule = await notificationRule.save();
@@ -21,7 +22,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth, admin, async (req, res) => {
     try {
         const updatedNotificationRule = await NotificationRule.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json(updatedNotificationRule);
@@ -30,7 +31,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, admin, async (req, res) => {
     try {
         await NotificationRule.findByIdAndDelete(req.params.id);
         res.json({ message: 'Notification Rule deleted' });
