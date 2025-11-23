@@ -18,8 +18,14 @@ router.get('/', auth, async (req, res) => {
     }
 });
 
+const { generateTransactionId } = require('../utils/idGenerator');
+
 router.post('/', auth, async (req, res) => {
-    const verification = new Verification(req.body);
+    const verificationData = {
+        ...req.body,
+        verification_number: generateTransactionId('VER')
+    };
+    const verification = new Verification(verificationData);
     try {
         const newVerification = await verification.save();
         res.status(201).json(newVerification);

@@ -69,7 +69,7 @@ const Sidebar = () => {
             <div className="h-16 flex items-center px-6 border-b border-blue-600">
                 <div className="flex items-center gap-2 text-white">
                     <Menu size={24} />
-                    <span className="font-bold text-xl tracking-wide">KTI Assets</span>
+                    <span className="font-bold text-xl tracking-wide">K-IAMS</span>
                 </div>
             </div>
 
@@ -99,11 +99,17 @@ const Sidebar = () => {
                             <SubMenuItem label="Asset Request" path="/transactions/asset-request" />
                             <SubMenuItem label="Asset Transfer" path="/transactions/transfer" />
                             <SubMenuItem label="Check-in / Check-out" path="/transactions/check-in-out" />
-                            <SubMenuItem label="Verification" path="/transactions/verification" />
+                            <SubMenuItem label="Quick Verification" path="/transactions/verification" />
                             <SubMenuItem label="Scrap Disposal" path="/transactions/disposal" />
                         </div>
                     )}
                 </div>
+
+                <MenuItem
+                    label="Verification Plans"
+                    path="/verification"
+                    isActive={location.pathname.startsWith('/verification')}
+                />
 
                 <div>
                     <MenuItem

@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, HelpCircle } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const ReasonCode = () => {
+    const { showToast } = useToast();
     const [reasonCodes, setReasonCodes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -54,6 +56,7 @@ const ReasonCode = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentItem(null);
     };
@@ -75,7 +78,7 @@ const ReasonCode = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving reason code:', error);
-            alert('Failed to save reason code');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 

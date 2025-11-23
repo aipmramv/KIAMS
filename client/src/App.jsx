@@ -40,6 +40,11 @@ import ReturnForm from './pages/transactions/forms/ReturnForm';
 import VerificationForm from './pages/transactions/forms/VerificationForm';
 import ScrapDisposalForm from './pages/transactions/forms/ScrapDisposalForm';
 
+// Verification Plans
+import PlanList from './pages/verification/PlanList';
+import CreatePlan from './pages/verification/CreatePlan';
+import PlanDetails from './pages/verification/PlanDetails';
+
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
 
@@ -102,6 +107,11 @@ function App() {
 
           <Route path="transactions/disposal" element={<ScrapDisposal />} />
           <Route path="transactions/disposal/new" element={<ScrapDisposalForm />} />
+
+          {/* Verification Plans Routes */}
+          <Route path="verification" element={<PlanList />} />
+          <Route path="verification/create" element={<CreatePlan />} />
+          <Route path="verification/:id" element={<PlanDetails />} />
         </Route>
       </Routes>
     </Router>

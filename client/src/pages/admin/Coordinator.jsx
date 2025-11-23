@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, UserCheck } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const Coordinator = () => {
+    const { showToast } = useToast();
     const [coordinators, setCoordinators] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -77,14 +79,16 @@ const Coordinator = () => {
         try {
             if (currentItem) {
                 await api.put(`/coordinators/${currentItem._id}`, formData);
+                showToast('Coordinator updated successfully!', 'success');
             } else {
                 await api.post('/coordinators', formData);
+                showToast('Coordinator added successfully!', 'success');
             }
             fetchData();
             handleCloseModal();
         } catch (error) {
             console.error('Error saving coordinator:', error);
-            alert('Failed to save coordinator');
+            showToast('Failed to save coordinator. Please try again.', 'error');
         }
     };
 
@@ -92,9 +96,11 @@ const Coordinator = () => {
         if (window.confirm('Are you sure you want to delete this coordinator?')) {
             try {
                 await api.delete(`/coordinators/${id}`);
+                showToast('Coordinator deleted successfully!', 'success');
                 fetchData();
             } catch (error) {
                 console.error('Error deleting coordinator:', error);
+                showToast('Failed to delete coordinator.', 'error');
             }
         }
     };
@@ -167,8 +173,8 @@ const Coordinator = () => {
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`px-2 py-1 rounded text-xs font-medium border ${item.status === 'Active'
-                                                    ? 'bg-green-50 text-green-700 border-green-100'
-                                                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                ? 'bg-green-50 text-green-700 border-green-100'
+                                                : 'bg-slate-100 text-slate-600 border-slate-200'
                                                 }`}>
                                                 {item.status}
                                             </span>

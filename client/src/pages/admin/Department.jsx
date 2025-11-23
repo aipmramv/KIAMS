@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, Briefcase } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const Department = () => {
+    const { showToast } = useToast();
     const [departments, setDepartments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -58,6 +60,7 @@ const Department = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentItem(null);
     };
@@ -79,7 +82,7 @@ const Department = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving department:', error);
-            alert('Failed to save department');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 

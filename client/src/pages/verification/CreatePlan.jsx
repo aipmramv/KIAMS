@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, FileCheck } from 'lucide-react';
-import api from '../../../api';
+import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const CreateVerificationPlan = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [planName, setPlanName] = useState('');
     const [filters, setFilters] = useState({ department: '', location: '', classification: '', status: '' });
     const [masterData, setMasterData] = useState({ departments: [], locations: [], classifications: [], statuses: [] });
@@ -42,10 +44,21 @@ const CreateVerificationPlan = () => {
     const handleCreate = async () => {
         setLoading(true);
         try {
-            await api.post('/verification-plans', { plan_name: planName, filters });
+            // Clean filters - remove empty string values
+            const cleanedFilters = Object.keys(filters).reduce((acc, key) => {
+                if (filters[key] && filters[key] !== '') {
+                    acc[key] = filters[key];
+                }
+                return acc;
+            }, {});
+
+            await api.post('/verification-plans', { plan_name: planName, filters: cleanedFilters });
+            showToast('Verification plan created successfully!', 'success');
             navigate('/verification');
         } catch (error) {
             console.error('Error creating plan:', error);
+            const errorMessage = error.response?.data?.message || error.message || 'Failed to create plan';
+            showToast(`Error: ${errorMessage}`, 'error');
         } finally {
             setLoading(false);
         }

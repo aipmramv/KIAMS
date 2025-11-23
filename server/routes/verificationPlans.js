@@ -23,22 +23,27 @@ router.post('/', auth, async (req, res) => {
     try {
         const { plan_name, filters } = req.body;
 
+        // Validate plan name
+        if (!plan_name || plan_name.trim() === '') {
+            return res.status(400).json({ message: 'Plan name is required' });
+        }
+
         // Build asset query from filters
         const query = {};
-        if (filters.department) query.department = filters.department;
-        if (filters.location) query.location = filters.location;
-        if (filters.classification) query.classification = filters.classification;
-        if (filters.status) query.current_status = filters.status;
+        if (filters && filters.department) query.department = filters.department;
+        if (filters && filters.location) query.location = filters.location;
+        if (filters && filters.classification) query.classification = filters.classification;
+        if (filters && filters.status) query.current_status = filters.status;
 
         // Fetch matching assets
         const matchingAssets = await Asset.find(query);
 
         // Create plan
         const plan = new VerificationPlan({
-            plan_id: await generateTransactionId('VP'),
+            plan_id: generateTransactionId('VP'),
             plan_name,
             created_by: req.user._id || req.user.id,
-            filters,
+            filters: filters || {},
             assets: matchingAssets.map(asset => ({ asset_id: asset._id })),
             total_assets: matchingAssets.length,
             pending_count: matchingAssets.length
@@ -47,6 +52,7 @@ router.post('/', auth, async (req, res) => {
         const savedPlan = await plan.save();
         res.status(201).json(savedPlan);
     } catch (err) {
+        console.error('Error creating verification plan:', err);
         res.status(400).json({ message: err.message });
     }
 });

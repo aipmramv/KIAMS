@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, ClipboardCheck } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const AuditPlan = () => {
+    const { showToast } = useToast();
     const [auditPlans, setAuditPlans] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -60,6 +62,7 @@ const AuditPlan = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentItem(null);
     };
@@ -81,7 +84,7 @@ const AuditPlan = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving audit plan:', error);
-            alert('Failed to save audit plan');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 

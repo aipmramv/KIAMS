@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, HeartPulse } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const Condition = () => {
+    const { showToast } = useToast();
     const [conditions, setConditions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -57,6 +59,7 @@ const Condition = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentItem(null);
     };
@@ -78,7 +81,7 @@ const Condition = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving condition:', error);
-            alert('Failed to save condition');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 

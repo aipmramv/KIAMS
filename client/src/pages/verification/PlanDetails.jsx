@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Camera, CheckCircle, ChevronLeft } from 'lucide-react';
-import api from '../../../api';
+import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const PlanDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [plan, setPlan] = useState(null);
     const [selectedAsset, setSelectedAsset] = useState(null);
     const [showVerifyModal, setShowVerifyModal] = useState(false);
@@ -38,11 +40,13 @@ const PlanDetails = () => {
 
         try {
             await api.post(`/verification-plans/${id}/verify-asset`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+            showToast('Asset verified successfully!', 'success');
             setShowVerifyModal(false);
             setVerifyData({ condition: '', remarks: '', photo: null });
             fetchPlan();
         } catch (error) {
             console.error('Error:', error);
+            showToast('Failed to verify asset. Please try again.', 'error');
         }
     };
 

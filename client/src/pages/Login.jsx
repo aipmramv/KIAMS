@@ -3,16 +3,18 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, ArrowRight } from 'lucide-react';
 import api from '../api';
 import { AuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import koneLogo from '../assets/kone-logo.png';
 
 const Login = () => {
     const navigate = useNavigate();
     const { login } = useContext(AuthContext);
+    const { showToast } = useToast();
     const [formData, setFormData] = useState({
         email: '',
         password: ''
     });
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
 
     const handleChange = (e) => {
         setFormData({
@@ -24,19 +26,19 @@ const Login = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setError('');
 
         try {
             const response = await api.post('/auth/login', formData);
             const { token, user } = response.data;
 
             login(user, token);
+            showToast('Successfully logged in!', 'success');
 
             // Redirect to dashboard
             navigate('/');
         } catch (err) {
             console.error('Login error:', err);
-            setError(err.response?.data?.message || 'Failed to login. Please check your credentials.');
+            showToast(err.response?.data?.message || 'Failed to login. Please check your credentials.', 'error');
         } finally {
             setLoading(false);
         }
@@ -47,19 +49,17 @@ const Login = () => {
             <div className="max-w-md w-full bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl overflow-hidden border border-white/20">
                 <div className="p-8">
                     <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 text-blue-600 mb-6 shadow-sm">
-                            <Lock size={28} />
+                        <div className="inline-flex items-center justify-center mb-6">
+                            <img src={koneLogo} alt="Kone Logo" className="h-16 w-auto" />
                         </div>
                         <h2 className="text-3xl font-bold text-slate-800">Welcome Back</h2>
-                        <p className="text-slate-500 mt-2">Sign in to access K-IAMS</p>
+                        <p className="text-slate-500 mt-2">
+                            Sign in to access{' '}
+                            <span className="font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                                K-IAMS
+                            </span>
+                        </p>
                     </div>
-
-                    {error && (
-                        <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg flex items-center gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
-                            {error}
-                        </div>
-                    )}
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div>
@@ -112,7 +112,7 @@ const Login = () => {
                     </div>
                 </div>
                 <div className="bg-slate-50/80 px-8 py-4 border-t border-slate-100 text-center backdrop-blur-sm">
-                    <p className="text-xs text-slate-400 font-medium">K-IAMS v1.0.0 &copy; 2025 Kenvue</p>
+                    <p className="text-xs text-slate-400 font-medium">K-IAMS v1.0.0 &copy; 2025 Kone India</p>
                 </div>
             </div>
         </div>

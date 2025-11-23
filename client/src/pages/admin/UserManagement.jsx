@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const UserManagement = () => {
+    const { showToast } = useToast();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -59,6 +61,7 @@ const UserManagement = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentUser(null);
     };
@@ -84,7 +87,7 @@ const UserManagement = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving user:', error);
-            alert('Failed to save user');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 

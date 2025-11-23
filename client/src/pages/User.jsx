@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import api from '../api';
 import { Edit, Save, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext';
 
 const User = () => {
     const [user, setUser] = useState(null);
     const [editing, setEditing] = useState(false);
     const [formData, setFormData] = useState({ name: '', email: '' });
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -34,9 +36,10 @@ const User = () => {
             await api.put('/users/me', formData);
             setUser(prev => ({ ...prev, ...formData }));
             setEditing(false);
+            showToast('Profile updated successfully!', 'success');
         } catch (err) {
             console.error('Failed to update user', err);
-            alert('Update failed');
+            showToast('Update failed. Please try again.', 'error');
         }
     };
 

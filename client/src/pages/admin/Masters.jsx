@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 
 const Masters = () => {
+    const { showToast } = useToast();
     const masterModules = [
         { title: 'Classifications', path: '/admin/classification', icon: Tags, description: 'Manage asset categories and types' },
         { title: 'Locations', path: '/admin/location', icon: MapPin, description: 'Manage physical locations and sites' },

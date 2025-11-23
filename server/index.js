@@ -89,6 +89,7 @@ app.use('/api/asset-requests', require('./routes/assetRequests'));
 app.use('/api/asset-transfers', require('./routes/assetTransfers'));
 app.use('/api/check-in-outs', require('./routes/checkInOuts'));
 app.use('/api/verifications', require('./routes/verifications'));
+app.use('/api/verification-plans', require('./routes/verificationPlans'));
 app.use('/api/scrap-disposals', require('./routes/scrapDisposals'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/asset-history', require('./routes/assetHistory'));

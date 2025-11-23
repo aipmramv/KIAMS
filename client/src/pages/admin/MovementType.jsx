@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, ArrowLeftRight } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const MovementType = () => {
+    const { showToast } = useToast();
     const [movementTypes, setMovementTypes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -55,6 +57,7 @@ const MovementType = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentItem(null);
     };
@@ -76,7 +79,7 @@ const MovementType = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving movement type:', error);
-            alert('Failed to save movement type');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 

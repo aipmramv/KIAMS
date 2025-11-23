@@ -47,8 +47,8 @@ const Verification = () => {
                         <ChevronLeft size={20} />
                     </Link>
                     <div>
-                        <h2 className="text-2xl font-bold text-slate-800">Verification / Audit</h2>
-                        <p className="text-slate-500 text-sm mt-1">Physical asset verification and audit records</p>
+                        <h2 className="text-2xl font-bold text-slate-800">Quick Verification</h2>
+                        <p className="text-slate-500 text-sm mt-1">Ad-hoc asset verification and spot checks</p>
                     </div>
                 </div>
                 <Link

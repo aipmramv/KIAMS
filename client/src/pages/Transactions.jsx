@@ -7,7 +7,7 @@ const Transactions = () => {
         { title: 'Asset Request & Approve', icon: FileText, description: 'Submit and approve asset requests', path: '/transactions/asset-request' },
         { title: 'Transfer (Movement)', icon: TruckIcon, description: 'Track asset transfers and movements', path: '/transactions/transfer' },
         { title: 'Check-in / Check-out', icon: LogIn, description: 'Temporary asset usage tracking', path: '/transactions/check-in-out' },
-        { title: 'Verification / Audit', icon: ClipboardCheck, description: 'Physical asset verification', path: '/transactions/verification' },
+        { title: 'Quick Verification', icon: ClipboardCheck, description: 'Ad-hoc single asset verification', path: '/transactions/verification' },
         { title: 'Scrap Disposal', icon: Trash2, description: 'Asset disposal and write-off', path: '/transactions/disposal' },
     ];
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Save, X, Upload } from 'lucide-react';
 import api from '../api';
+import { useToast } from '../context/ToastContext';
 
 // Components defined outside to prevent re-renders losing focus
 const SectionTitle = ({ title }) => (
@@ -76,6 +77,7 @@ const FileUpload = ({ label, name, onChange, selectedFile }) => (
 const AssetForm = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { showToast } = useToast();
     const isEditMode = !!id;
     const [loading, setLoading] = useState(false);
     const [masterData, setMasterData] = useState({
@@ -159,7 +161,7 @@ const AssetForm = () => {
             });
         } catch (error) {
             console.error('Error fetching asset details:', error);
-            alert('Failed to load asset details.');
+            showToast('Failed to load asset details.', 'error');
             navigate('/assets');
         } finally {
             setLoading(false);
@@ -231,13 +233,15 @@ const AssetForm = () => {
         try {
             if (isEditMode) {
                 await api.put(`/assets/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+                showToast('Asset updated successfully!', 'success');
             } else {
                 await api.post('/assets', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+                showToast('Asset created successfully!', 'success');
             }
             navigate('/assets');
         } catch (error) {
             console.error('Error saving asset:', error);
-            alert('Failed to save asset. Please try again.');
+            showToast('Failed to save asset. Please try again.', 'error');
         } finally {
             setLoading(false);
         }

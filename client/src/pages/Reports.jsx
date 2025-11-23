@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { FileText, Download, Filter, Search } from 'lucide-react';
 import api from '../api';
+import { useToast } from '../context/ToastContext';
 
 const Reports = () => {
+    const { showToast } = useToast();
     const [reportType, setReportType] = useState('assets'); // 'assets' or 'audit'
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState({
@@ -63,9 +65,10 @@ const Reports = () => {
         try {
             const response = await api.post('/reports/generate', filters);
             setReportData(response.data);
+            showToast('Report generated successfully!', 'success');
         } catch (error) {
             console.error('Error generating report:', error);
-            alert('Failed to generate report');
+            showToast('Failed to generate report.  Please try again.', 'error');
         } finally {
             setLoading(false);
         }

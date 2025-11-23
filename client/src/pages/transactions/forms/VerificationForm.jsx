@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ChevronLeft, Save, ClipboardCheck } from 'lucide-react';
 import api from '../../../api';
+import { useToast } from '../../../context/ToastContext';
 
 const VerificationForm = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [loading, setLoading] = useState(false);
 
     // Master Data
@@ -13,7 +15,6 @@ const VerificationForm = () => {
     const [conditions, setConditions] = useState([]);
 
     const [formData, setFormData] = useState({
-        verification_number: '',
         asset_id: '',
         verified_by: '',
         verification_date: '',
@@ -46,9 +47,11 @@ const VerificationForm = () => {
         setLoading(true);
         try {
             await api.post('/verifications', formData);
+            showToast('Verification saved successfully!', 'success');
             navigate('/transactions/verification');
         } catch (error) {
             console.error('Error creating verification:', error);
+            showToast('Failed to save verification. Please try again.', 'error');
         } finally {
             setLoading(false);
         }
@@ -61,8 +64,8 @@ const VerificationForm = () => {
                     <ChevronLeft size={20} />
                 </Link>
                 <div>
-                    <h2 className="text-2xl font-bold text-slate-800">New Verification</h2>
-                    <p className="text-slate-500 text-sm mt-1">Record physical asset audit results</p>
+                    <h2 className="text-2xl font-bold text-slate-800">Quick Verification</h2>
+                    <p className="text-slate-500 text-sm mt-1">Record ad-hoc asset verification</p>
                 </div>
             </div>
 
@@ -76,17 +79,6 @@ const VerificationForm = () => {
 
                 <form onSubmit={handleSubmit} className="p-8 space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="flex flex-col gap-2">
-                            <label className="text-sm font-medium text-slate-700">Verification Number <span className="text-red-500">*</span></label>
-                            <input
-                                type="text"
-                                value={formData.verification_number}
-                                onChange={(e) => setFormData({ ...formData, verification_number: e.target.value })}
-                                className="px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all"
-                                placeholder="VER-2025-001"
-                                required
-                            />
-                        </div>
 
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-medium text-slate-700">Asset <span className="text-red-500">*</span></label>

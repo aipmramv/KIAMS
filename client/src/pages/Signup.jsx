@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { UserPlus, Mail, Lock, User, ArrowRight, Building } from 'lucide-react';
 import api from '../api';
+import { useToast } from '../context/ToastContext';
+import koneLogo from '../assets/kone-logo.png';
 
 const Signup = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -13,7 +16,6 @@ const Signup = () => {
         department: ''
     });
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
 
     const handleChange = (e) => {
         setFormData({
@@ -25,10 +27,9 @@ const Signup = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setError('');
 
         if (formData.password !== formData.confirmPassword) {
-            setError('Passwords do not match');
+            showToast('Passwords do not match', 'error');
             setLoading(false);
             return;
         }
@@ -48,34 +49,38 @@ const Signup = () => {
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify(user));
 
+            showToast('Account created successfully!', 'success');
+
             // Redirect to dashboard
             navigate('/');
             window.location.reload();
         } catch (err) {
             console.error('Signup error:', err);
-            setError(err.response?.data?.message || 'Failed to create account. Please try again.');
+            showToast(err.response?.data?.message || 'Failed to create account. Please try again.', 'error');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+        <div className="min-h-screen bg-gradient-to-br from-blue-600 to-indigo-900 flex items-center justify-center p-4">
+            <div className="max-w-md w-full bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl overflow-hidden border border-white/20">
                 <div className="p-8">
                     <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 text-blue-600 mb-4">
-                            <UserPlus size={24} />
+                        <div className="inline-flex items-center justify-center mb-4">
+                            <img src={koneLogo} alt="Kone Logo" className="h-12 w-auto" />
                         </div>
                         <h2 className="text-2xl font-bold text-slate-800">Create Account</h2>
-                        <p className="text-slate-500 mt-2">Join K-IAMS to manage assets</p>
+                        <p className="text-slate-500 mt-2">
+                            Join{' '}
+                            <span className="font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                                K-IAMS
+                            </span>
+                            {' '}to manage assets
+                        </p>
                     </div>
 
-                    {error && (
-                        <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">
-                            {error}
-                        </div>
-                    )}
+
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
@@ -185,6 +190,9 @@ const Signup = () => {
                     <div className="mt-6 text-center text-sm text-slate-500">
                         <p>Already have an account? <Link to="/login" className="text-blue-600 hover:underline font-medium">Sign in</Link></p>
                     </div>
+                </div>
+                <div className="bg-slate-50/80 px-8 py-4 border-t border-slate-100 text-center backdrop-blur-sm">
+                    <p className="text-xs text-slate-400 font-medium">K-IAMS v1.0.0 &copy; 2025 Kone India</p>
                 </div>
             </div>
         </div>

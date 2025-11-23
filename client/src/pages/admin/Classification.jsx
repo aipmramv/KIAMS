@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, X, Save, ChevronLeft, Tags, Layers } from 'lucide-react';
 import api from '../../api';
+import { useToast } from '../../context/ToastContext';
 
 const Classification = () => {
+    const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState('classification');
     const [classifications, setClassifications] = useState([]);
     const [assetGroups, setAssetGroups] = useState([]);
@@ -69,6 +71,7 @@ const Classification = () => {
     };
 
     const handleCloseModal = () => {
+    const { showToast } = useToast();
         setShowModal(false);
         setCurrentItem(null);
     };
@@ -91,7 +94,7 @@ const Classification = () => {
             handleCloseModal();
         } catch (error) {
             console.error('Error saving item:', error);
-            alert('Failed to save item');
+            showToast('Failed to save. Please try again.', 'error');
         }
     };
 
