@@ -99,7 +99,7 @@ const Sidebar = () => {
                             <SubMenuItem label="Asset Request" path="/transactions/asset-request" />
                             <SubMenuItem label="Asset Transfer" path="/transactions/transfer" />
                             <SubMenuItem label="Check-in / Check-out" path="/transactions/check-in-out" />
-                            <SubMenuItem label="Verification" path="/transactions/verification" />
+                            <SubMenuItem label="Verification Plan" path="/verification/plans" />
                             <SubMenuItem label="Scrap Disposal" path="/transactions/disposal" />
                         </div>
                     )}
