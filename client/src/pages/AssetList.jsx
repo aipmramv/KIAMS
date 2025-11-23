@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import BulkUploadModal from '../components/BulkUploadModal';
+import ImageViewModal from '../components/ImageViewModal';
+import AssetHistoryModal from '../components/AssetHistoryModal';
 
 const AssetList = () => {
     const [assets, setAssets] = useState([]);
@@ -13,6 +15,9 @@ const AssetList = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+    const [imageModalOpen, setImageModalOpen] = useState(false);
+    const [historyModalOpen, setHistoryModalOpen] = useState(false);
+    const [selectedAsset, setSelectedAsset] = useState(null);
 
     // Filter States
     const [filters, setFilters] = useState({
@@ -288,10 +293,18 @@ const AssetList = () => {
                                         </td>
                                         <td className="px-4 py-4 text-right">
                                             <div className="flex items-center justify-end gap-3">
-                                                <button className="text-blue-500 hover:text-blue-700" title="View Image">
+                                                <button
+                                                    onClick={() => { setSelectedAsset(asset); setImageModalOpen(true); }}
+                                                    className="text-blue-500 hover:text-blue-700"
+                                                    title="View Image"
+                                                >
                                                     <ImageIcon size={18} />
                                                 </button>
-                                                <button className="text-amber-500 hover:text-amber-700" title="History">
+                                                <button
+                                                    onClick={() => { setSelectedAsset(asset); setHistoryModalOpen(true); }}
+                                                    className="text-amber-500 hover:text-amber-700"
+                                                    title="History"
+                                                >
                                                     <History size={18} />
                                                 </button>
                                                 <Link
@@ -331,8 +344,23 @@ const AssetList = () => {
                     fetchAssets();
                 }}
             />
+
+            {imageModalOpen && (
+                <ImageViewModal
+                    asset={selectedAsset}
+                    onClose={() => { setImageModalOpen(false); setSelectedAsset(null); }}
+                />
+            )}
+
+            {historyModalOpen && (
+                <AssetHistoryModal
+                    asset={selectedAsset}
+                    onClose={() => { setHistoryModalOpen(false); setSelectedAsset(null); }}
+                />
+            )}
         </div>
     );
 };
 
 export default AssetList;
+

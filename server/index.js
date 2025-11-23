@@ -4,6 +4,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
 const User = require('./models/User');
+const path = require('path');
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Database Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/ams';
@@ -88,6 +90,8 @@ app.use('/api/asset-transfers', require('./routes/assetTransfers'));
 app.use('/api/check-in-outs', require('./routes/checkInOuts'));
 app.use('/api/verifications', require('./routes/verifications'));
 app.use('/api/scrap-disposals', require('./routes/scrapDisposals'));
+app.use('/api/reports', require('./routes/reports'));
+app.use('/api/asset-history', require('./routes/assetHistory'));
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);

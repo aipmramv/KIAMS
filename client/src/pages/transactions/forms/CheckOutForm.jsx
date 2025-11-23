@@ -12,7 +12,6 @@ const CheckOutForm = () => {
     const [users, setUsers] = useState([]);
 
     const [formData, setFormData] = useState({
-        transaction_number: '',
         asset_id: '',
         user_id: '',
         checkout_date: '',
@@ -75,17 +74,6 @@ const CheckOutForm = () => {
 
                 <form onSubmit={handleSubmit} className="p-8 space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="flex flex-col gap-2">
-                            <label className="text-sm font-medium text-slate-700">Transaction Number <span className="text-red-500">*</span></label>
-                            <input
-                                type="text"
-                                value={formData.transaction_number}
-                                onChange={(e) => setFormData({ ...formData, transaction_number: e.target.value })}
-                                className="px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all"
-                                placeholder="TXN-2025-001"
-                                required
-                            />
-                        </div>
 
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-medium text-slate-700">Asset <span className="text-red-500">*</span></label>

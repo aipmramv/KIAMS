@@ -16,8 +16,14 @@ router.get('/', auth, async (req, res) => {
     }
 });
 
+const { generateTransactionId } = require('../utils/idGenerator');
+
 router.post('/', auth, async (req, res) => {
-    const disposal = new ScrapDisposal(req.body);
+    const disposalData = {
+        ...req.body,
+        disposal_number: generateTransactionId('DSP')
+    };
+    const disposal = new ScrapDisposal(disposalData);
     try {
         const newDisposal = await disposal.save();
         res.status(201).json(newDisposal);

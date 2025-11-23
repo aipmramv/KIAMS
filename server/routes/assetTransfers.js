@@ -20,8 +20,14 @@ router.get('/', auth, async (req, res) => {
     }
 });
 
+const { generateTransactionId } = require('../utils/idGenerator');
+
 router.post('/', auth, async (req, res) => {
-    const transfer = new AssetTransfer(req.body);
+    const transferData = {
+        ...req.body,
+        transfer_number: generateTransactionId('TRF')
+    };
+    const transfer = new AssetTransfer(transferData);
     try {
         const newTransfer = await transfer.save();
         res.status(201).json(newTransfer);

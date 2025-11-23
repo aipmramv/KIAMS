@@ -20,8 +20,14 @@ const Asset = require('../models/Asset');
 const Status = require('../models/Status');
 const User = require('../models/User');
 
+const { generateTransactionId } = require('../utils/idGenerator');
+
 router.post('/', auth, async (req, res) => {
-    const transaction = new CheckInOut(req.body);
+    const transactionData = {
+        ...req.body,
+        transaction_number: generateTransactionId('TRX')
+    };
+    const transaction = new CheckInOut(transactionData);
     try {
         const newTransaction = await transaction.save();
 

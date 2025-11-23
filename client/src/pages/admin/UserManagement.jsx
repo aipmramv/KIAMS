@@ -12,6 +12,7 @@ const UserManagement = () => {
     const [formData, setFormData] = useState({
         name: '',
         email: '',
+        password: '',
         role: 'User',
         department: '',
         status: 'Active'
@@ -38,6 +39,7 @@ const UserManagement = () => {
             setFormData({
                 name: user.name,
                 email: user.email,
+                password: '', // Don't populate password on edit
                 role: user.role,
                 department: user.department || '',
                 status: user.status
@@ -47,6 +49,7 @@ const UserManagement = () => {
             setFormData({
                 name: '',
                 email: '',
+                password: '',
                 role: 'User',
                 department: '',
                 status: 'Active'
@@ -69,7 +72,11 @@ const UserManagement = () => {
         e.preventDefault();
         try {
             if (currentUser) {
-                await api.put(`/users/${currentUser._id}`, formData);
+                // If password is empty, remove it from payload so it doesn't get overwritten with empty string
+                const payload = { ...formData };
+                if (!payload.password) delete payload.password;
+
+                await api.put(`/users/${currentUser._id}`, payload);
             } else {
                 await api.post('/users', formData);
             }
@@ -93,9 +100,9 @@ const UserManagement = () => {
     };
 
     const filteredUsers = users.filter(user =>
-        user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.role.toLowerCase().includes(searchTerm.toLowerCase())
+        user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.role?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
@@ -163,8 +170,8 @@ const UserManagement = () => {
                                         <td className="px-6 py-4">{user.department || '-'}</td>
                                         <td className="px-6 py-4">
                                             <span className={`px-2 py-1 rounded text-xs font-medium border ${user.status === 'Active'
-                                                    ? 'bg-green-50 text-green-700 border-green-100'
-                                                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                ? 'bg-green-50 text-green-700 border-green-100'
+                                                : 'bg-slate-100 text-slate-600 border-slate-200'
                                                 }`}>
                                                 {user.status}
                                             </span>
@@ -217,6 +224,20 @@ const UserManagement = () => {
                                     value={formData.email}
                                     onChange={handleChange}
                                     required
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">
+                                    {currentUser ? 'New Password (leave blank to keep current)' : 'Password'}
+                                    {!currentUser && <span className="text-red-500">*</span>}
+                                </label>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    required={!currentUser}
                                     className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm"
                                 />
                             </div>
