@@ -19,10 +19,22 @@ router.get('/', auth, async (req, res) => {
     }
 });
 
+const { logAssetHistory } = require('../utils/historyLogger');
+
 router.post('/', auth, async (req, res) => {
     const request = new AssetRequest(req.body);
     try {
         const newRequest = await request.save();
+
+        // Log history
+        await logAssetHistory(
+            newRequest.assets,
+            'requested',
+            req.user._id,
+            `Asset Request ${newRequest.request_number} created`,
+            { transaction_id: newRequest.request_number }
+        );
+
         res.status(201).json(newRequest);
     } catch (err) {
         res.status(400).json({ message: err.message });

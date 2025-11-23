@@ -49,12 +49,26 @@ const SelectField = ({ label, name, value, onChange, options, required = false, 
     </div>
 );
 
-const FileUpload = ({ label }) => (
+const FileUpload = ({ label, name, onChange, selectedFile }) => (
     <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-slate-700">{label}</label>
-        <div className="border-2 border-dashed border-slate-300 rounded-lg p-4 hover:bg-slate-50 transition-colors cursor-pointer text-center">
-            <Upload className="mx-auto h-8 w-8 text-slate-400 mb-2" />
-            <p className="text-xs text-slate-500">Click or drag to upload</p>
+        <div className="relative border-2 border-dashed border-slate-300 rounded-lg p-4 hover:bg-slate-50 transition-colors cursor-pointer text-center group">
+            <input
+                type="file"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                onChange={(e) => onChange(name, e.target.files[0])}
+                accept="image/*,application/pdf"
+            />
+            {selectedFile ? (
+                <div className="flex items-center justify-center gap-2 text-blue-600">
+                    <span className="text-sm font-medium truncate max-w-[200px]">{selectedFile.name}</span>
+                </div>
+            ) : (
+                <>
+                    <Upload className="mx-auto h-8 w-8 text-slate-400 mb-2 group-hover:text-blue-500 transition-colors" />
+                    <p className="text-xs text-slate-500">Click or drag to upload</p>
+                </>
+            )}
         </div>
     </div>
 );
@@ -72,6 +86,13 @@ const AssetForm = () => {
         coordinators: [],
         statuses: [],
         conditions: []
+    });
+
+    const [files, setFiles] = useState({
+        invoice: null,
+        warranty_certificate: null,
+        calibration_certificate: null,
+        asset_photo: null
     });
 
     const [formData, setFormData] = useState({
@@ -187,14 +208,31 @@ const AssetForm = () => {
         }));
     };
 
+    const handleFileChange = (name, file) => {
+        setFiles(prev => ({ ...prev, [name]: file }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
+
+        const data = new FormData();
+        Object.keys(formData).forEach(key => {
+            if (formData[key] !== null && formData[key] !== undefined) {
+                data.append(key, formData[key]);
+            }
+        });
+
+        if (files.invoice) data.append('invoice', files.invoice);
+        if (files.warranty_certificate) data.append('warranty_certificate', files.warranty_certificate);
+        if (files.calibration_certificate) data.append('calibration_certificate', files.calibration_certificate);
+        if (files.asset_photo) data.append('asset_photo', files.asset_photo);
+
         try {
             if (isEditMode) {
-                await api.put(`/assets/${id}`, formData);
+                await api.put(`/assets/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
             } else {
-                await api.post('/assets', formData);
+                await api.post('/assets', data, { headers: { 'Content-Type': 'multipart/form-data' } });
             }
             navigate('/assets');
         } catch (error) {
@@ -481,10 +519,30 @@ const AssetForm = () => {
                     {/* Attachments */}
                     <SectionTitle title="Attachments" />
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                        <FileUpload label="Invoice" />
-                        <FileUpload label="Warranty Certificate" />
-                        <FileUpload label="Calibration Certificate" />
-                        <FileUpload label="Asset Photo" />
+                        <FileUpload
+                            label="Invoice"
+                            name="invoice"
+                            onChange={handleFileChange}
+                            selectedFile={files.invoice}
+                        />
+                        <FileUpload
+                            label="Warranty Certificate"
+                            name="warranty_certificate"
+                            onChange={handleFileChange}
+                            selectedFile={files.warranty_certificate}
+                        />
+                        <FileUpload
+                            label="Calibration Certificate"
+                            name="calibration_certificate"
+                            onChange={handleFileChange}
+                            selectedFile={files.calibration_certificate}
+                        />
+                        <FileUpload
+                            label="Asset Photo"
+                            name="asset_photo"
+                            onChange={handleFileChange}
+                            selectedFile={files.asset_photo}
+                        />
                     </div>
                 </form>
             </div>

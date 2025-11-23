@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ChevronLeft, Save, TruckIcon } from 'lucide-react';
 import api from '../../../api';
+import MultiAssetSelector from '../../../components/MultiAssetSelector';
 
 const AssetTransferForm = () => {
     const navigate = useNavigate();
@@ -14,7 +15,6 @@ const AssetTransferForm = () => {
     const [movementTypes, setMovementTypes] = useState([]);
 
     const [formData, setFormData] = useState({
-        asset_id: '',
         from_location: '',
         to_location: '',
         from_user: '',
@@ -23,6 +23,8 @@ const AssetTransferForm = () => {
         transfer_date: '',
         reason_code: ''
     });
+
+    const [selectedAssets, setSelectedAssets] = useState([]);
 
     useEffect(() => {
         fetchMasterData();
@@ -50,6 +52,7 @@ const AssetTransferForm = () => {
         setLoading(true);
         try {
             await api.post('/asset-transfers', {
+                assets: selectedAssets.map(a => a._id),
                 ...formData,
                 status: 'Pending'
             });
@@ -85,18 +88,12 @@ const AssetTransferForm = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
                         <div className="flex flex-col gap-2">
-                            <label className="text-sm font-medium text-slate-700">Asset <span className="text-red-500">*</span></label>
-                            <select
-                                value={formData.asset_id}
-                                onChange={(e) => setFormData({ ...formData, asset_id: e.target.value })}
-                                className="px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm bg-white transition-all"
-                                required
-                            >
-                                <option value="">Select Asset</option>
-                                {assets.map(asset => (
-                                    <option key={asset._id} value={asset._id}>{asset.description} ({asset.asset_number})</option>
-                                ))}
-                            </select>
+                            <label className="text-sm font-medium text-slate-700">Assets <span className="text-red-500">*</span></label>
+                            <MultiAssetSelector
+                                selectedAssets={selectedAssets}
+                                onAssetsChange={setSelectedAssets}
+                                filters={{}}
+                            />
                         </div>
 
                         <div className="flex flex-col gap-2">
@@ -183,6 +180,7 @@ const AssetTransferForm = () => {
                                 </select>
                             </div>
                         </div>
+
                     </div>
 
                     <div className="flex justify-end gap-4 pt-6 border-t border-slate-100">

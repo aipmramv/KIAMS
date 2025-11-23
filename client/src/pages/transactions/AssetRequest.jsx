@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, ChevronLeft, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Search, ChevronLeft, CheckCircle, XCircle, ChevronDown, ChevronRight, Package } from 'lucide-react';
 import api from '../../api';
 
 const AssetRequest = () => {
     const [requests, setRequests] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [expandedRows, setExpandedRows] = useState({});
 
     useEffect(() => {
         fetchData();
@@ -43,6 +44,10 @@ const AssetRequest = () => {
         } catch (error) {
             console.error('Error rejecting request:', error);
         }
+    };
+
+    const toggleRow = (id) => {
+        setExpandedRows(prev => ({ ...prev, [id]: !prev[id] }));
     };
 
     const filteredItems = requests.filter(item =>
@@ -100,7 +105,7 @@ const AssetRequest = () => {
                         <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                             <tr>
                                 <th className="px-6 py-3 font-medium">Request #</th>
-                                <th className="px-6 py-3 font-medium">Type</th>
+                                <th className="px-6 py-3 font-medium">Assets</th>
                                 <th className="px-6 py-3 font-medium">Requested By</th>
                                 <th className="px-6 py-3 font-medium">Date</th>
                                 <th className="px-6 py-3 font-medium">Status</th>
@@ -114,39 +119,77 @@ const AssetRequest = () => {
                                 <tr><td colSpan="6" className="px-6 py-12 text-center">No requests found</td></tr>
                             ) : (
                                 filteredItems.map((item) => (
-                                    <tr key={item._id} className="hover:bg-slate-50 transition-colors group">
-                                        <td className="px-6 py-4 font-medium text-slate-900">{item.request_number}</td>
-                                        <td className="px-6 py-4">{item.request_type}</td>
-                                        <td className="px-6 py-4">{item.requested_by?.name || '-'}</td>
-                                        <td className="px-6 py-4 text-slate-500">
-                                            {new Date(item.requested_date).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
-                                                {item.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            {item.status === 'Pending' && (
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <button
-                                                        onClick={() => handleApprove(item._id)}
-                                                        className="p-1.5 hover:bg-green-50 rounded-md text-green-600 transition-colors"
-                                                        title="Approve"
-                                                    >
-                                                        <CheckCircle size={16} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleReject(item._id)}
-                                                        className="p-1.5 hover:bg-red-50 rounded-md text-red-600 transition-colors"
-                                                        title="Reject"
-                                                    >
-                                                        <XCircle size={16} />
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </td>
-                                    </tr>
+                                    <React.Fragment key={item._id}>
+                                        <tr className="hover:bg-slate-50 transition-colors group">
+                                            <td className="px-6 py-4 font-medium text-slate-900">{item.request_number}</td>
+                                            <td className="px-6 py-4">
+                                                <button
+                                                    onClick={() => toggleRow(item._id)}
+                                                    className="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium"
+                                                >
+                                                    {expandedRows[item._id] ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                                                    <Package size={16} />
+                                                    {item.assets?.length || 0} Assets
+                                                </button>
+                                            </td>
+                                            <td className="px-6 py-4">{item.requested_by?.name || '-'}</td>
+                                            <td className="px-6 py-4 text-slate-500">
+                                                {new Date(item.request_date || item.createdAt).toLocaleDateString()}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
+                                                    {item.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                {item.status === 'Pending' && (
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <button
+                                                            onClick={() => handleApprove(item._id)}
+                                                            className="p-1.5 hover:bg-green-50 rounded-md text-green-600 transition-colors"
+                                                            title="Approve"
+                                                        >
+                                                            <CheckCircle size={16} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleReject(item._id)}
+                                                            className="p-1.5 hover:bg-red-50 rounded-md text-red-600 transition-colors"
+                                                            title="Reject"
+                                                        >
+                                                            <XCircle size={16} />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </td>
+                                        </tr>
+                                        {expandedRows[item._id] && (
+                                            <tr className="bg-slate-50/50">
+                                                <td colSpan="6" className="px-6 py-4">
+                                                    <div className="bg-white border border-slate-200 rounded-lg p-4">
+                                                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Requested Assets</h4>
+                                                        <div className="grid gap-2">
+                                                            {item.assets?.map((asset, idx) => (
+                                                                <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-100 text-sm">
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded flex items-center justify-center font-medium text-xs">
+                                                                            {idx + 1}
+                                                                        </div>
+                                                                        <div>
+                                                                            <div className="font-medium text-slate-900">{asset.description}</div>
+                                                                            <div className="text-xs text-slate-500">{asset.km_number}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div className="text-slate-500 text-xs bg-white px-2 py-1 rounded border border-slate-200">
+                                                                        {asset.status}
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </React.Fragment>
                                 ))
                             )}
                         </tbody>

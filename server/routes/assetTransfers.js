@@ -22,6 +22,8 @@ router.get('/', auth, async (req, res) => {
 
 const { generateTransactionId } = require('../utils/idGenerator');
 
+const { logAssetHistory } = require('../utils/historyLogger');
+
 router.post('/', auth, async (req, res) => {
     const transferData = {
         ...req.body,
@@ -30,6 +32,20 @@ router.post('/', auth, async (req, res) => {
     const transfer = new AssetTransfer(transferData);
     try {
         const newTransfer = await transfer.save();
+
+        // Log history
+        await logAssetHistory(
+            newTransfer.assets,
+            'transferred',
+            req.user._id,
+            `Asset Transfer ${newTransfer.transfer_number} created`,
+            {
+                transaction_id: newTransfer.transfer_number,
+                from_location: req.body.from_location,
+                to_location: req.body.to_location
+            }
+        );
+
         res.status(201).json(newTransfer);
     } catch (err) {
         res.status(400).json({ message: err.message });

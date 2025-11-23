@@ -18,6 +18,8 @@ router.get('/', auth, async (req, res) => {
 
 const { generateTransactionId } = require('../utils/idGenerator');
 
+const { logAssetHistory } = require('../utils/historyLogger');
+
 router.post('/', auth, async (req, res) => {
     const disposalData = {
         ...req.body,
@@ -26,6 +28,16 @@ router.post('/', auth, async (req, res) => {
     const disposal = new ScrapDisposal(disposalData);
     try {
         const newDisposal = await disposal.save();
+
+        // Log history
+        await logAssetHistory(
+            newDisposal.assets,
+            'disposed',
+            req.user._id,
+            `Scrap Disposal ${newDisposal.disposal_number} created`,
+            { transaction_id: newDisposal.disposal_number }
+        );
+
         res.status(201).json(newDisposal);
     } catch (err) {
         res.status(400).json({ message: err.message });

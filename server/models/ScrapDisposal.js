@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 const scrapDisposalSchema = new mongoose.Schema({
     disposal_number: { type: String, required: true, unique: true },
-    asset_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset', required: true },
+    asset_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' }, // Legacy single asset
+    assets: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Asset' }], // New: multiple assets
     disposal_type: {
         type: String,
         enum: ['Scrap', 'Sale', 'Donation', 'Write-Off'],

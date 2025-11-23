@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 const assetRequestSchema = new mongoose.Schema({
     request_number: { type: String, required: true, unique: true },
-    asset_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' },
+    asset_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' }, // Legacy single asset
+    assets: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Asset' }], // New: multiple assets
     requested_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     request_type: { type: String, enum: ['New Asset', 'Transfer', 'Temporary Use'], required: true },
     justification: { type: String, required: true },

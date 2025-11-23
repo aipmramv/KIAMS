@@ -2,14 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ChevronLeft, Save, FileText } from 'lucide-react';
 import api from '../../../api';
+import MultiAssetSelector from '../../../components/MultiAssetSelector';
 
 const AssetRequestForm = () => {
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
     const [assets, setAssets] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [selectedAssets, setSelectedAssets] = useState([]);
     const [formData, setFormData] = useState({
-        request_number: '',
         asset_id: '',
         requested_by: '',
         request_type: 'New Allocation',
@@ -41,6 +42,7 @@ const AssetRequestForm = () => {
         try {
             await api.post('/asset-requests', {
                 ...formData,
+                assets: selectedAssets.map(a => a._id),
                 status: 'Pending',
                 requested_date: new Date()
             });
@@ -75,18 +77,6 @@ const AssetRequestForm = () => {
                 <form onSubmit={handleSubmit} className="p-8 space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="flex flex-col gap-2">
-                            <label className="text-sm font-medium text-slate-700">Request Number <span className="text-red-500">*</span></label>
-                            <input
-                                type="text"
-                                value={formData.request_number}
-                                onChange={(e) => setFormData({ ...formData, request_number: e.target.value })}
-                                className="px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm transition-all"
-                                placeholder="REQ-2025-001"
-                                required
-                            />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
                             <label className="text-sm font-medium text-slate-700">Requested By <span className="text-red-500">*</span></label>
                             <select
                                 value={formData.requested_by}
@@ -101,19 +91,11 @@ const AssetRequestForm = () => {
                             </select>
                         </div>
 
-                        <div className="flex flex-col gap-2">
-                            <label className="text-sm font-medium text-slate-700">Asset (Optional)</label>
-                            <select
-                                value={formData.asset_id}
-                                onChange={(e) => setFormData({ ...formData, asset_id: e.target.value })}
-                                className="px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-sm bg-white transition-all"
-                            >
-                                <option value="">Select Asset</option>
-                                {assets.map(asset => (
-                                    <option key={asset._id} value={asset._id}>{asset.description} ({asset.asset_number})</option>
-                                ))}
-                            </select>
-                        </div>
+                        <MultiAssetSelector
+                            label="Assets"
+                            selectedAssets={selectedAssets}
+                            onAssetsChange={setSelectedAssets}
+                        />
 
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-medium text-slate-700">Request Type</label>

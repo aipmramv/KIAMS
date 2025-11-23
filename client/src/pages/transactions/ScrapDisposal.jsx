@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, ChevronLeft } from 'lucide-react';
+import { Plus, Search, ChevronLeft, ChevronDown, ChevronRight, Package, Trash2 } from 'lucide-react';
 import api from '../../api';
 
 const ScrapDisposal = () => {
     const [disposals, setDisposals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [expandedRows, setExpandedRows] = useState({});
 
     useEffect(() => {
         fetchData();
@@ -22,6 +23,10 @@ const ScrapDisposal = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const toggleRow = (id) => {
+        setExpandedRows(prev => ({ ...prev, [id]: !prev[id] }));
     };
 
     const filteredItems = disposals.filter(item =>
@@ -79,7 +84,7 @@ const ScrapDisposal = () => {
                         <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                             <tr>
                                 <th className="px-6 py-3 font-medium">Disposal #</th>
-                                <th className="px-6 py-3 font-medium">Asset</th>
+                                <th className="px-6 py-3 font-medium">Assets</th>
                                 <th className="px-6 py-3 font-medium">Type</th>
                                 <th className="px-6 py-3 font-medium">Book Value</th>
                                 <th className="px-6 py-3 font-medium">Disposal Value</th>
@@ -94,30 +99,64 @@ const ScrapDisposal = () => {
                                 <tr><td colSpan="7" className="px-6 py-12 text-center">No disposals found</td></tr>
                             ) : (
                                 filteredItems.map((item) => (
-                                    <tr key={item._id} className="hover:bg-slate-50 transition-colors">
-                                        <td className="px-6 py-4 font-medium text-slate-900">{item.disposal_number}</td>
-                                        <td className="px-6 py-4">
-                                            <div>
-                                                <div className="font-medium">{item.asset_id?.km_number || '-'}</div>
-                                                <div className="text-xs text-slate-500">{item.asset_id?.description || ''}</div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">{item.disposal_type}</td>
-                                        <td className="px-6 py-4 text-slate-600">
-                                            ${item.book_value?.toLocaleString() || '0'}
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-600">
-                                            ${item.disposal_value?.toLocaleString() || '0'}
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-500">
-                                            {new Date(item.disposal_date).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
-                                                {item.status}
-                                            </span>
-                                        </td>
-                                    </tr>
+                                    <React.Fragment key={item._id}>
+                                        <tr className="hover:bg-slate-50 transition-colors">
+                                            <td className="px-6 py-4 font-medium text-slate-900">{item.disposal_number}</td>
+                                            <td className="px-6 py-4">
+                                                <button
+                                                    onClick={() => toggleRow(item._id)}
+                                                    className="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium"
+                                                >
+                                                    {expandedRows[item._id] ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                                                    <Package size={16} />
+                                                    {item.assets?.length || 0} Assets
+                                                </button>
+                                            </td>
+                                            <td className="px-6 py-4">{item.disposal_type}</td>
+                                            <td className="px-6 py-4 text-slate-600">
+                                                ${item.book_value?.toLocaleString() || '0'}
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-600">
+                                                ${item.disposal_value?.toLocaleString() || '0'}
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-500">
+                                                {new Date(item.disposal_date).toLocaleDateString()}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
+                                                    {item.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {expandedRows[item._id] && (
+                                            <tr className="bg-slate-50/50">
+                                                <td colSpan="7" className="px-6 py-4">
+                                                    <div className="bg-white border border-slate-200 rounded-lg p-4">
+                                                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Disposed Assets</h4>
+                                                        <div className="grid gap-2">
+                                                            {item.assets?.map((asset, idx) => (
+                                                                <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-100 text-sm">
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="w-8 h-8 bg-red-100 text-red-600 rounded flex items-center justify-center font-medium text-xs">
+                                                                            {idx + 1}
+                                                                        </div>
+                                                                        <div>
+                                                                            <div className="font-medium text-slate-900">{asset.description}</div>
+                                                                            <div className="text-xs text-slate-500">{asset.km_number}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                                                                        <Trash2 size={14} />
+                                                                        <span>{asset.status}</span>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </React.Fragment>
                                 ))
                             )}
                         </tbody>
