@@ -140,13 +140,7 @@ const Reports = () => {
                         Asset Reports
                         {reportType === 'assets' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full"></div>}
                     </button>
-                    <button
-                        onClick={() => setReportType('audit')}
-                        className={`pb-3 text-sm font-medium transition-colors relative ${reportType === 'audit' ? 'text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
-                    >
-                        Audit Reports
-                        {reportType === 'audit' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full"></div>}
-                    </button>
+
                 </div>
             </div>
 
@@ -217,7 +211,7 @@ const Reports = () => {
                         <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
                             <h3 className="text-lg font-semibold text-slate-800 mb-6">Asset Status Distribution</h3>
                             <div className="h-80">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer width="100%" height={300}>
                                     <PieChart>
                                         <Pie
                                             data={stats.statusStats}
@@ -242,7 +236,7 @@ const Reports = () => {
                         <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
                             <h3 className="text-lg font-semibold text-slate-800 mb-6">Assets by Department</h3>
                             <div className="h-80">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer width="100%" height={300}>
                                     <BarChart data={stats.departmentStats}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
                                         <XAxis dataKey="name" axisLine={false} tickLine={false} />
@@ -296,15 +290,7 @@ const Reports = () => {
                 </>
             )}
 
-            {reportType === 'audit' && (
-                <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-8 text-center">
-                    <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <FileText className="text-slate-400" size={32} />
-                    </div>
-                    <h3 className="text-lg font-semibold text-slate-800">Audit Reports</h3>
-                    <p className="text-slate-500 mt-2">Audit reporting module is currently under development.</p>
-                </div>
-            )}
+
         </div>
     );
 };

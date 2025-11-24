@@ -120,8 +120,11 @@ const Sidebar = () => {
                     />
                     {expanded.reports && (
                         <div className="bg-blue-800 py-2">
-                            <SubMenuItem label="Asset Reports" path="/reports/assets" />
-                            <SubMenuItem label="Audit Reports" path="/reports/audit" />
+                            <SubMenuItem label="Asset Inventory" path="/reports/assets" />
+                            <SubMenuItem label="Asset Lifecycle" path="/reports/lifecycle" />
+                            <SubMenuItem label="Transaction History" path="/reports/transactions" />
+                            <SubMenuItem label="Location Utilization" path="/reports/locations" />
+                            <SubMenuItem label="User Activity" path="/reports/user-activity" />
                         </div>
                     )}
                 </div>

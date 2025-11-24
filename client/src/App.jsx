@@ -9,9 +9,15 @@ import AssetList from './pages/AssetList';
 import AssetForm from './pages/AssetForm';
 import Reports from './pages/Reports';
 
+// New Report Pages
+import AssetInventoryReport from './pages/reports/AssetInventoryReport';
+import AssetLifecycleReport from './pages/reports/AssetLifecycleReport';
+import TransactionHistoryReport from './pages/reports/TransactionHistoryReport';
+import LocationUtilizationReport from './pages/reports/LocationUtilizationReport';
+import UserActivityReport from './pages/reports/UserActivityReport';
+
 import Admin from './pages/Admin';
 import UserManagement from './pages/admin/UserManagement';
-import User from './pages/User';
 import Classification from './pages/admin/Classification';
 import Condition from './pages/admin/Condition';
 import Location from './pages/admin/Location';
@@ -25,7 +31,6 @@ import AuditPlan from './pages/admin/AuditPlan';
 import NotificationRule from './pages/admin/NotificationRule';
 
 import Transactions from './pages/Transactions';
-
 import AssetRequest from './pages/transactions/AssetRequest';
 import AssetTransfer from './pages/transactions/AssetTransfer';
 import CheckInOut from './pages/transactions/CheckInOut';
@@ -49,7 +54,7 @@ const ProtectedRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
 
   if (loading) {
-    return <div>Loading...</div>; // Or a spinner component
+    return <div>Loading...</div>;
   }
 
   if (!user) {
@@ -64,21 +69,30 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-
-        <Route path="/" element={
-          <ProtectedRoute>
-            <Layout />
-          </ProtectedRoute>
-        }>
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<Dashboard />} />
           <Route path="assets" element={<AssetList />} />
           <Route path="assets/new" element={<AssetForm />} />
           <Route path="assets/:id" element={<AssetForm />} />
           <Route path="transactions" element={<Transactions />} />
-          <Route path="reports/*" element={<Reports />} />
+          <Route path="reports" element={<Reports />} />
+          {/* New detailed report routes */}
+          <Route path="reports/assets" element={<AssetInventoryReport />} />
+          <Route path="reports/lifecycle" element={<AssetLifecycleReport />} />
+          <Route path="reports/transactions" element={<TransactionHistoryReport />} />
+          <Route path="reports/locations" element={<LocationUtilizationReport />} />
+          <Route path="reports/user-activity" element={<UserActivityReport />} />
           <Route path="admin" element={<Admin />} />
           <Route path="admin/users" element={<UserManagement />} />
           <Route path="admin/classification" element={<Classification />} />
+          <Route path="admin/condition" element={<Condition />} />
           <Route path="admin/location" element={<Location />} />
           <Route path="admin/department" element={<Department />} />
           <Route path="admin/coordinator" element={<Coordinator />} />
@@ -88,27 +102,19 @@ function App() {
           <Route path="admin/masters" element={<Masters />} />
           <Route path="admin/audit-plan" element={<AuditPlan />} />
           <Route path="admin/notification-rule" element={<NotificationRule />} />
-
-          {/* Transaction Routes */}
-          <Route path="transactions" element={<Transactions />} />
-
+          {/* Transaction Forms */}
           <Route path="transactions/asset-request" element={<AssetRequest />} />
           <Route path="transactions/asset-request/new" element={<AssetRequestForm />} />
-
           <Route path="transactions/transfer" element={<AssetTransfer />} />
           <Route path="transactions/transfer/new" element={<AssetTransferForm />} />
-
           <Route path="transactions/check-in-out" element={<CheckInOut />} />
           <Route path="transactions/check-in-out/new" element={<CheckOutForm />} />
           <Route path="transactions/check-in-out/return/:id" element={<ReturnForm />} />
-
           <Route path="transactions/verification" element={<Verification />} />
           <Route path="transactions/verification/new" element={<VerificationForm />} />
-
           <Route path="transactions/disposal" element={<ScrapDisposal />} />
           <Route path="transactions/disposal/new" element={<ScrapDisposalForm />} />
-
-          {/* Verification Plans Routes */}
+          {/* Verification Plans */}
           <Route path="verification" element={<PlanList />} />
           <Route path="verification/create" element={<CreatePlan />} />
           <Route path="verification/:id" element={<PlanDetails />} />
