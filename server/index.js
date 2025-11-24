@@ -15,6 +15,8 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Serve static files from the React client app
+app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // Database Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/ams';
@@ -61,10 +63,6 @@ mongoose.connect(MONGODB_URI, clientOptions)
     .catch((err) => console.error('MongoDB connection error:', err));
 
 // Routes
-app.get('/', (req, res) => {
-    res.send('K-IAMS API is running');
-});
-
 // Auth routes
 app.use('/api/auth', require('./routes/auth'));
 
@@ -93,6 +91,11 @@ app.use('/api/verification-plans', require('./routes/verificationPlans'));
 app.use('/api/scrap-disposals', require('./routes/scrapDisposals'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/asset-history', require('./routes/assetHistory'));
+
+// Handle React routing, return all requests to React app
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+});
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);

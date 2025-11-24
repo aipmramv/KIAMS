@@ -10,11 +10,15 @@ This guide outlines the steps to deploy your MERN (MongoDB, Express, React, Node
 
 ---
 
-## Step 1: Prepare Application Code
+## Step 1: Prepare Application Code (Completed)
 
-To deploy as a single Azure Web App, the Node.js server must serve the React frontend static files in production.
+The application code has been configured to serve the React frontend from the Node.js server.
+- `server/index.js` has been updated to serve static files from `client/dist`.
+- `package.json` scripts have been added for building.
 
-### 1. Modify `server/index.js`
+### 1. Modify `server/index.js` (Done)
+
+The server is now set up to serve the client build files in production.
 
 Update your `server/index.js` to serve the client build files when in production. Add this **after** your API routes but **before** the `app.listen` call.
 
@@ -107,9 +111,13 @@ It is helpful to have a root `package.json` to install dependencies for both cli
 5.  **Value**: Paste the content of the publish profile file.
 6.  Click **Add secret**.
 
-### 3. Create Workflow File
+### 3. Create Workflow File (Done)
 
-Create a file in your repository at `.github/workflows/azure-deploy.yml`:
+The workflow file has been created at `.github/workflows/azure-deploy.yml`.
+
+**Action Required**: Open this file and update `AZURE_WEBAPP_NAME` to match your Azure App Service name.
+
+```yaml
 
 ```yaml
 name: Build and Deploy to Azure

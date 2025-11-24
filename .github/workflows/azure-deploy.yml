@@ -1,0 +1,61 @@
+name: Build and Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  AZURE_WEBAPP_NAME: 'app-ams-prod'   # set this to your application's name
+  NODE_VERSION: '20.x'                # set this to the node version to use
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        cache-dependency-path: '**/package-lock.json'
+
+    # ----------------------------------------------------------------
+    # BUILD CLIENT
+    # ----------------------------------------------------------------
+    - name: Install Client Dependencies
+      run: |
+        cd client
+        npm install
+
+    - name: Build Client
+      run: |
+        cd client
+        npm run build
+
+    # ----------------------------------------------------------------
+    # PREPARE SERVER ARTIFACT
+    # ----------------------------------------------------------------
+    - name: Install Server Dependencies
+      run: |
+        cd server
+        npm install --production
+
+    # Copy client build to server folder so it can be served
+    - name: Copy Client Build to Server
+      run: |
+        mkdir -p server/client/dist
+        cp -r client/dist/* server/client/dist/
+
+    # ----------------------------------------------------------------
+    # DEPLOY
+    # ----------------------------------------------------------------
+    - name: 'Deploy to Azure Web App'
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: ./server
