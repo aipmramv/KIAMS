@@ -11,7 +11,6 @@ const AssetRequestForm = () => {
     const [loading, setLoading] = useState(false);
     const [selectedAssets, setSelectedAssets] = useState([]);
     const [formData, setFormData] = useState({
-        asset_id: '',
         requested_by: '',
         request_type: 'New Allocation',
         justification: '',
@@ -42,6 +41,7 @@ const AssetRequestForm = () => {
         try {
             await api.post('/asset-requests', {
                 ...formData,
+                request_number: `REQ-${Date.now()}`,
                 assets: selectedAssets.map(a => a._id),
                 status: 'Pending',
                 requested_date: new Date()
